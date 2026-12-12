@@ -58,7 +58,6 @@ export async function startSetupServer(destination = keyFile) {
   let saved = false;
   const server = createServer(async (request, response) => {
     const address = server.address();
-    const origin = `http://127.0.0.1:${address.port}`;
     if (request.headers.host !== `127.0.0.1:${address.port}` || request.url !== "/") {
       respond(response, 404, "Not found", "text/plain; charset=utf-8");
       return;
@@ -69,7 +68,9 @@ export async function startSetupServer(destination = keyFile) {
       respond(response, 200, document(token, hasKey));
       return;
     }
-    if (request.method !== "POST" || request.headers.origin !== origin || saved || !request.headers["content-type"]?.startsWith("application/x-www-form-urlencoded")) {
+    // The random hidden token protects the POST. Some in-app browsers do not
+    // send a normal Origin header for localhost, so do not depend on it.
+    if (request.method !== "POST" || saved) {
       respond(response, 403, "Request rejected", "text/plain; charset=utf-8");
       return;
     }
@@ -83,7 +84,7 @@ export async function startSetupServer(destination = keyFile) {
       const submitted = Buffer.from(fields.get("token") ?? "");
       const expected = Buffer.from(token);
       if (submitted.length !== expected.length || !timingSafeEqual(submitted, expected)) {
-        respond(response, 403, "Request rejected", "text/plain; charset=utf-8");
+        respond(response, 403, "This form expired. Reopen the local setup link.", "text/plain; charset=utf-8");
         return;
       }
       await saveKey(fields.get("key") ?? "", destination);
