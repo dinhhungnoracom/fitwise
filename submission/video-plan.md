@@ -19,4 +19,6 @@ Recording notes:
 4. Show the Clothsy AI name and the “AI-generated try-on” label. Avoid third-party trademarks and copyrighted music.
 5. Export 1080p or higher, inspect the full video, upload publicly to YouTube or Vimeo, then check the link in a signed-out browser.
 
-The required video is not recorded or uploaded yet.
+A local 75-second narrated draft, `fitwise-video-draft.mp4`, uses real captures of the running app and an English voiceover. It is intentionally not published: the required final video still needs an actual on-device interaction recording showing the consent, try-on wait, and result. The draft can provide the voiceover and cut points once that footage is captured.
+
+For the missing live footage: record the local `/widget` route with the synthetic adult model, visibly check consent, select the linen shirt, click the try-on button, and show the loading state and generated result. Then record `/demo`, enter a measured chest of 100 cm, and show the size verdict update. Restart the local server first if a fresh Clothsy call is desired; the widget may otherwise reuse its in-memory result. A fresh call spends one API credit.

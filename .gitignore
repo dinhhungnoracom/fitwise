@@ -12,3 +12,5 @@ next-env.d.ts
 .vercel
 submission/*.pdf
 submission/screenshots/
+submission/*.aiff
+submission/*-draft.mp4

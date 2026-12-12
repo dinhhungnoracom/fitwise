@@ -1,0 +1,11 @@
+Fitwise is a virtual fitting room for shoppers who need both a visual preview and a size decision.
+
+In the Studio, an adult shopper gives consent before a photo is uploaded. They enter their usual size and measurements, then choose one of four demo garments.
+
+Our server sends the person and garment images to Clothsy AI. It starts a try-on, checks the job until the image is ready, and keeps the API key out of the browser. This is a real result from a synthetic adult model wearing the linen camp shirt.
+
+The visual answer is only part of the experience. Fitwise also reads that garment's chest chart and intended ease. It explains the size suggestion with the actual measurements. The chart is illustrative and the fit mismatch score is a heuristic, not a measured return probability.
+
+On a product page, a store could place the same experience next to its size choices. This second synthetic-model result was generated through the widget route.
+
+Judges can explore the saved result and change the sample chest measurement without spending another credit. For a production store, the next steps are verified brand charts, real fit feedback, and durable credit controls.
