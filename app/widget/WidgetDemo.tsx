@@ -1,0 +1,244 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+
+import type { Garment, Verdict } from "@/lib/sizing";
+
+const SIZES = ["XS", "S", "M", "L", "XL"];
+
+type State =
+  | { kind: "idle" }
+  | { kind: "working" }
+  | { kind: "done"; url: string; verdict: Verdict; cached: boolean; demoPhoto: boolean }
+  | { kind: "error"; message: string; code?: string };
+
+export function WidgetDemo({ garments }: { garments: Garment[] }) {
+  const [garmentId, setGarmentId] = useState(garments[1]?.id ?? garments[0].id);
+  const [size, setSize] = useState("M");
+  const [photoId, setPhotoId] = useState<string | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [state, setState] = useState<State>({ kind: "idle" });
+  const running = useRef(false);
+
+  const garment = useMemo(() => garments.find((g) => g.id === garmentId) ?? garments[0], [garmentId, garments]);
+
+  async function upload(file: File) {
+    setState({ kind: "idle" });
+    setPhotoId(null);
+    setUploading(true);
+    const url = URL.createObjectURL(file);
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhotoUrl(url);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/images", { method: "POST", body });
+      const data = await res.json();
+      if (!res.ok) throw data;
+      setPhotoId(data.id);
+    } catch (error) {
+      const data = error as { error?: string; code?: string };
+      setPhotoId(null);
+      URL.revokeObjectURL(url);
+      setPhotoUrl(null);
+      setState({ kind: "error", message: data?.error ?? "Upload failed.", code: data?.code });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function tryOn() {
+    if (running.current || !consent || uploading) return;
+    running.current = true;
+    setState({ kind: "working" });
+    try {
+      const res = await fetch("/api/widget", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          garmentId: garment.id,
+          personImageId: photoId ?? undefined,
+          consent,
+          shopper: { heightCm: 170, weightKg: 65, usualSize: size },
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setState({ kind: "error", message: data.error ?? "The widget call failed.", code: data.code });
+        return;
+      }
+      let result = data;
+      if (result.status === "pending" && result.id) {
+        const deadline = Date.now() + 4 * 60 * 1000;
+        while (result.status === "pending" && Date.now() < deadline) {
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+          let pollRes: Response;
+          try {
+            pollRes = await fetch(`/api/tryons/${encodeURIComponent(result.id)}`, { cache: "no-store" });
+          } catch {
+            continue;
+          }
+          const next = await pollRes.json();
+          if (pollRes.status === 429) {
+            await new Promise((resolve) => setTimeout(resolve, (Number(next.retryAfter) || 3) * 1000));
+            continue;
+          }
+          if (!pollRes.ok) throw next;
+          result = next;
+        }
+      }
+      if (result.status !== "success" || !result.resultUrl) {
+        setState({
+          kind: "error",
+          message: result.message ?? (result.status === "pending" ? "The try-on is taking longer than expected. Please try again." : "The try-on failed. Please try again."),
+          code: result.code ?? result.status,
+        });
+        return;
+      }
+
+      setState({
+        kind: "done",
+        url: result.resultUrl,
+        verdict: data.verdict,
+        cached: Boolean(data.cached),
+        demoPhoto: Boolean(data.demoPhoto),
+      });
+    } catch (error) {
+      const data = error as { error?: string; code?: string };
+      setState({ kind: "error", message: data?.error ?? "The request did not reach the server.", code: data?.code ?? "NETWORK" });
+    } finally {
+      running.current = false;
+    }
+  }
+
+  return (
+    <section className="shop">
+      <div>
+        <div className="product-shot">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={garment.image} alt={garment.title} />
+        </div>
+        <div className="rail" style={{ marginTop: 14 }}>
+          {garments.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="garment"
+              aria-pressed={item.id === garmentId}
+              onClick={() => {
+                setGarmentId(item.id);
+                setState({ kind: "idle" });
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.image} alt={item.title} />
+              <span className="garment-meta">
+                <strong>{item.title}</strong>
+                <span>
+                  {item.brand} · ${item.price}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="pdp">
+        <p className="brandline">{garment.brand}</p>
+        <h1>{garment.title}</h1>
+        <p className="note">{garment.colour} · {garment.fit} cut</p>
+        <p className="price">${garment.price}</p>
+
+        <div>
+          <p className="note" style={{ margin: 0 }}>
+            Your usual size
+          </p>
+          <div className="sizes">
+            {SIZES.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={option === size}
+                onClick={() => setSize(option)}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="widget-upload">
+          <label htmlFor="widget-photo">Your photo (optional)</label>
+          <input
+            id="widget-photo"
+            name="photo"
+            type="file"
+            accept="image/jpeg,image/png"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) upload(file);
+            }}
+          />
+          <span className="note">Leave empty to use the synthetic adult demo image.</span>
+          {uploading ? <span className="note" role="status">Uploading photo…</span> : null}
+        </div>
+
+        <form action="/api/widget" method="POST" onSubmit={(event) => { event.preventDefault(); void tryOn(); }}>
+          <label className="consent" style={{ marginBottom: 14 }}>
+            <input type="checkbox" name="consent" checked={consent} required onChange={(event) => setConsent(event.target.checked)} />
+            <span>I confirm this is the synthetic demo image or a photo of one adult who agreed to this virtual try-on.</span>
+          </label>
+          <button className="primary" type="submit" disabled={state.kind === "working" || uploading}>
+            {state.kind === "working" ? "Making the try-on…" : "Try it on"}
+            <span className="cost">1 credit</span>
+          </button>
+        </form>
+
+        {state.kind === "error" ? (
+          <p className="warn" role="alert" style={{ marginTop: 12 }}>
+            {state.message}
+            {state.code ? <span className="note"> · {state.code}</span> : null}
+          </p>
+        ) : null}
+
+        <div className="widget-out">
+          {state.kind === "done" ? (
+            <div style={{ display: "grid", gap: 12 }}>
+              <div className="frame" style={{ aspectRatio: "4 / 5" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={state.url} alt={`Try-on of the ${garment.title}`} />
+                <span className="ai-flag">AI preview</span>
+              </div>
+
+              <div className="mini-verdict">
+                <span className={`pill ${state.verdict.advice === "true to size" ? "ok" : state.verdict.returnRisk > 50 ? "bad" : "warn"}`}>
+                  {state.verdict.advice}
+                </span>
+                <span>
+                  Size <b>{state.verdict.recommendedSize}</b> · fit mismatch score <b>{state.verdict.returnRisk}/100</b> for{" "}
+                  {state.verdict.usualSize}
+                </span>
+              </div>
+
+              <p className="note">
+                {state.demoPhoto ? "Demo model (synthetic). " : ""}
+                {state.cached ? "Served from this server's cache." : "A successful try-on uses one credit."}
+              </p>
+            </div>
+          ) : (
+            <div>
+              <p className="note">
+                Click Try it on to generate a preview and size verdict. If rendering continues after the first response,
+                this page checks until the result is ready.
+              </p>
+              {photoUrl ? <p className="note">Using your photo.</p> : null}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

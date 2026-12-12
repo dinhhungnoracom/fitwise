@@ -1,0 +1,40 @@
+# Fitwise
+
+Fitwise pairs a Clothsy AI virtual try-on with an explainable size suggestion. The Studio accepts a shopper photo; the store widget can use a synthetic demo image. Four garments and their size charts are illustrative demo data.
+
+## Run locally
+
+Requires Node.js 24 and npm.
+
+```sh
+npm ci
+cp .env.example .env.local
+# Add CLOTHSY_API_KEY to .env.local
+npm run dev
+```
+
+Open `http://localhost:3000` for the Studio or `http://localhost:3000/widget` for the store widget. Keep `.env.local` private. The API key is used only in server routes.
+
+```sh
+npm run lint
+npm test
+npm run build
+```
+
+## Clothsy integration
+
+The server uploads JPEG or PNG files (maximum 4 MB) to `/images`, starts a try-on with an idempotency key, and polls `/tryons/{id}`. The widget first calls `/tryons/sync` and polls if it returns `pending`. A success costs one Clothsy credit according to the API documentation. The app requires adult photo consent before starting either route.
+
+`CLOTHSY_API_BASE` defaults to `https://api.clothsyai.fabricvton.com/api/v1` for account and image calls. `CLOTHSY_TRYON_BASE` defaults to `https://fabricvton-api.onrender.com/api/v1` for try-on calls. Clothsy's introduction and endpoint pages have shown different hosts; confirm the active host with a real key before deploying.
+
+In-memory caches deduplicate requests within one server instance and keep the same idempotency key after a transport error. A new server process or another serverless instance does not share this cache. A failed try-on clears its pair cache so the next attempt gets a fresh key. Uploaded image IDs and result URLs expire upstream after about 24 hours.
+
+## Size suggestion limits
+
+The recommendation chooses the first size whose chest measurement meets the demo garment's ease threshold. A measured chest value is preferable. If it is omitted, the app uses an unvalidated height-and-weight heuristic. The fit mismatch score is a heuristic on a 0–100 scale, **not** a measured probability of return. The size charts and prices are illustrative, and the preview is AI generated.
+
+## Deployment
+
+Set `CLOTHSY_API_KEY` as a server environment variable. Confirm credit balance and one real end-to-end try-on before inviting users. Public try-on routes should have shared rate limiting and credit protection before an unrestricted launch; the current in-memory cache alone is not a spending control.
+
+MIT licensed. See [LICENSE](LICENSE).
