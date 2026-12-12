@@ -12,7 +12,6 @@ export default function WidgetPage() {
           Fitwise <span>Store widget</span>
         </div>
         <div className="top-right">
-          <Link className="chip" href="/turntable">3D fitting room</Link>
           <Link className="chip" href="/demo">
             Saved example
           </Link>
