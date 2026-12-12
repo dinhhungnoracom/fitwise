@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Studio } from "./components/Studio";
+import { TryOnComparison } from "./components/TryOnComparison";
 import { GARMENTS } from "@/lib/catalog";
 
 export default function Home() {
@@ -29,11 +30,12 @@ export default function Home() {
           </div>
         </div>
         <figure className="hero-proof">
-          <div className="proof-images">
-            <div><img src="/demo/model-v2.png" alt="Synthetic adult model before trying on the linen camp shirt" width="1024" height="1536" /><span>Before</span></div>
-            <div><img src="/demo/tryon-v2-linen.jpg" alt="AI-generated try-on of the linen camp shirt on the synthetic model" width="1024" height="1536" /><span>AI try-on</span></div>
-          </div>
-          <figcaption><span>Linen camp shirt · saved example</span><strong>Size M <i aria-hidden="true" /> 13.3 cm ease</strong></figcaption>
+          <TryOnComparison before="/demo/model-v2.png" after="/demo/tryon-v2-linen.jpg" garment="linen camp shirt" demo />
+          <figcaption>
+            <span>Drag to compare</span>
+            <strong>Size M <i aria-hidden="true" /> 13.3 cm ease</strong>
+            <span>Linen camp shirt · saved AI-generated try-on</span>
+          </figcaption>
         </figure>
       </section>
 

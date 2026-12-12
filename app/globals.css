@@ -172,41 +172,11 @@ a.chip:hover {
 }
 
 .hero-proof {
+  --photo-height: clamp(420px, 58svh, 540px);
+  width: min(100%, calc(var(--photo-height) * 2 / 3));
+  justify-self: center;
   margin: 0;
   min-width: 0;
-}
-
-.proof-images {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.proof-images > div {
-  position: relative;
-  aspect-ratio: 2 / 3;
-  overflow: hidden;
-  background: #e9e5df;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.proof-images img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.proof-images > div > span {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
-  padding: 4px 8px;
-  background: rgba(31, 27, 22, 0.82);
-  color: #fff;
-  border-radius: 4px;
-  font-size: 12px;
 }
 
 .hero-proof figcaption {
@@ -224,6 +194,10 @@ a.chip:hover {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.hero-proof figcaption span:last-child {
+  flex-basis: 100%;
 }
 
 .hero-proof figcaption i {
@@ -496,7 +470,11 @@ a.chip:hover {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.garment:hover {
+.garment:disabled {
+  cursor: wait;
+}
+
+.garment:hover:not(:disabled) {
   border-color: var(--ink-50);
   background: #f8f4ed;
 }
@@ -652,8 +630,13 @@ a.chip:hover {
   gap: 12px;
 }
 
-.demo-pair .frame {
-  aspect-ratio: 2 / 3;
+.comparison-note {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.widget-out .comparison-note {
+  margin-top: 0;
 }
 
 .frame {
@@ -682,18 +665,6 @@ a.chip:hover {
   color: #fff;
   padding: 4px 8px;
   border-radius: 4px;
-}
-
-.ai-flag {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  font-size: 12px;
-  letter-spacing: 0;
-  background: rgba(255, 255, 255, 0.88);
-  color: var(--ink);
-  border-radius: 4px;
-  padding: 3px 7px;
 }
 
 .skeleton {

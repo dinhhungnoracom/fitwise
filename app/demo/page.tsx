@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { TryOnComparison } from "@/app/components/TryOnComparison";
 import { DemoVerdict } from "@/app/demo/DemoVerdict";
 import { GARMENTS } from "@/lib/catalog";
 
@@ -10,7 +11,6 @@ const garment = (() => {
 })();
 
 export default function DemoPage() {
-  const liveEnabled = Boolean(process.env.CLOTHSY_API_KEY);
   return (
     <main className="wrap">
       <header className="top">
@@ -35,20 +35,8 @@ export default function DemoPage() {
       <section className="board result" aria-label="Example try-on result">
         <div className="shots">
           <div className="shots-head"><h2>{garment.title}</h2><span className="pill">{garment.brand}</span></div>
-          <div className="pair demo-pair">
-            <figure className="frame" style={{ margin: 0 }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/demo/model-v2.png" alt="Synthetic adult model before the try-on" width="1024" height="1536" />
-              <figcaption>Before · synthetic model</figcaption>
-            </figure>
-            <figure className="frame" style={{ margin: 0 }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/demo/tryon-v2-linen.jpg" alt="AI-generated try-on of the linen camp shirt" width="1024" height="1536" />
-              <span className="ai-flag">AI-generated try-on</span>
-              <figcaption>After · Clothsy AI</figcaption>
-            </figure>
-          </div>
-          <p className="note" style={{ marginTop: 12 }}>The image is a saved Clothsy AI result. The size suggestion below updates locally without another API call. {liveEnabled ? "Use the live Studio for a new photo or garment." : "Live generation is available on a configured instance."}</p>
+          <TryOnComparison before="/demo/model-v2.png" after="/demo/tryon-v2-linen.jpg" garment={garment.title} demo />
+          <p className="note comparison-note">Drag to compare the original with the saved AI-generated try-on.</p>
         </div>
         <DemoVerdict garment={garment} />
       </section>

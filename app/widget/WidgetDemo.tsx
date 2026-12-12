@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
+import { TryOnComparison } from "@/app/components/TryOnComparison";
 import type { Garment, Verdict } from "@/lib/sizing";
 import { preparePhoto } from "@/lib/photo-client";
 
@@ -27,7 +28,7 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
   const garment = useMemo(() => garments.find((g) => g.id === garmentId) ?? garments[0], [garmentId, garments]);
 
   async function upload(file: File) {
-    if (!consent) return;
+    if (!consent || uploading || running.current) return;
     setState({ kind: "idle" });
     setPhotoId(null);
     setUploading(true);
@@ -133,7 +134,9 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
               type="button"
               className="garment"
               aria-pressed={item.id === garmentId}
+              disabled={state.kind === "working"}
               onClick={() => {
+                if (item.id === garmentId) return;
                 setGarmentId(item.id);
                 setState({ kind: "idle" });
               }}
@@ -190,7 +193,7 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
                 name="photo"
                 type="file"
                 accept="image/jpeg,image/png"
-                disabled={!consent}
+                disabled={!consent || uploading || state.kind === "working"}
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (file) upload(file);
@@ -224,11 +227,13 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
         <div className="widget-out">
           {state.kind === "done" ? (
             <div style={{ display: "grid", gap: 12 }}>
-              <div className="frame" style={{ aspectRatio: "4 / 5" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={state.url} alt={`AI-generated try-on of the ${garment.title}`} />
-                <span className="ai-flag">AI-generated try-on</span>
-              </div>
+              <TryOnComparison
+                before={photoUrl ?? "/demo/model-v2.png"}
+                after={state.url}
+                garment={garment.title}
+                demo={state.demoPhoto}
+              />
+              <p className="note comparison-note">Drag to compare the original with the AI-generated try-on.</p>
 
               <div className="mini-verdict">
                 <span className={`pill ${state.verdict.advice === "true to size" ? "ok" : state.verdict.returnRisk > 50 ? "bad" : "warn"}`}>

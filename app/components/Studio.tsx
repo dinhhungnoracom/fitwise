@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { TryOnComparison } from "./TryOnComparison";
 import { VerdictCard } from "./VerdictCard";
 import { preparePhoto } from "@/lib/photo-client";
 import type { Garment, Verdict } from "@/lib/sizing";
@@ -68,9 +69,10 @@ export function Studio({ garments }: Props) {
   }, [phase]);
 
   async function onFile(file: File) {
-    if (!consent) return;
+    if (!consent || busy) return;
     setFailure(null);
     setTryon(null);
+    setVerdict(null);
     if (!/^image\/(jpeg|png)$/.test(file.type)) {
       setFailure({ message: "That file is not a JPEG or PNG. Phone screenshots are PNG, which is fine — HEIC is not.", code: "UNSUPPORTED_IMAGE" });
       return;
@@ -116,6 +118,7 @@ export function Studio({ garments }: Props) {
 
     setFailure(null);
     setTryon(null);
+    setVerdict(null);
     setCached(false);
     setElapsed(0);
     startedAt.current = 0;
@@ -220,7 +223,8 @@ export function Studio({ garments }: Props) {
     }
   }
 
-  const busy = phase === "starting" || phase === "waiting" || phase === "uploading";
+  const rendering = phase === "starting" || phase === "waiting";
+  const busy = rendering || phase === "uploading";
   const ready = Boolean(photo?.id) && consent && !busy;
   const remaining = credits ?? null;
 
@@ -242,7 +246,7 @@ export function Studio({ garments }: Props) {
             <button
               type="button"
               className="drop"
-              disabled={!consent}
+              disabled={!consent || busy}
               onClick={() => fileRef.current?.click()}
               aria-label={photo ? "Replace your photo" : "Choose a full-length photo"}
             >
@@ -263,7 +267,7 @@ export function Studio({ garments }: Props) {
               ref={fileRef}
               type="file"
               accept="image/jpeg,image/png"
-              disabled={!consent}
+              disabled={!consent || busy}
               hidden
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -319,7 +323,14 @@ export function Studio({ garments }: Props) {
                   type="button"
                   className="garment"
                   aria-pressed={item.id === garmentId}
-                  onClick={() => setGarmentId(item.id)}
+                  disabled={rendering}
+                  onClick={() => {
+                    if (item.id === garmentId) return;
+                    setGarmentId(item.id);
+                    setTryon(null);
+                    setVerdict(null);
+                    if (phase === "done") setPhase("idle");
+                  }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={item.image} alt={item.title} />
@@ -367,7 +378,7 @@ export function Studio({ garments }: Props) {
         </div>
       ) : null}
 
-      {(phase === "starting" || phase === "waiting" || phase === "done") && verdict ? (
+      {(rendering || phase === "done") && verdict ? (
         <section className="board result" aria-label="Result">
           <div className="shots">
             <div className="shots-head">
@@ -375,30 +386,22 @@ export function Studio({ garments }: Props) {
               <span className="pill">{garment?.brand}</span>
             </div>
 
-            <div className="pair">
-              <figure className="frame" style={{ margin: 0 }}>
-                {photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo.url} alt="You, before" />
-                ) : null}
-                <figcaption>Before</figcaption>
-              </figure>
-
-              <figure className="frame" style={{ margin: 0 }}>
-                {tryon?.resultUrl ? (
-                  <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={tryon.resultUrl} alt={`AI-generated try-on of you wearing the ${garment?.title}`} />
-                    <span className="ai-flag">AI-generated try-on</span>
-                  </>
-                ) : (
+            {tryon?.resultUrl && photo ? (
+              <TryOnComparison before={photo.url} after={tryon.resultUrl} garment={garment.title} />
+            ) : (
+              <div className="pair">
+                <figure className="frame" style={{ margin: 0 }}>
+                  {photo && <img src={photo.url} alt="You, before" />}
+                  <figcaption>Before</figcaption>
+                </figure>
+                <figure className="frame" style={{ margin: 0 }}>
                   <div className="skeleton">
                     {phase === "starting" ? "Sending the photo…" : "Making the preview — most take under 30 s."}
                   </div>
-                )}
-                <figcaption>After · AI try-on</figcaption>
-              </figure>
-            </div>
+                  <figcaption>After · AI try-on</figcaption>
+                </figure>
+              </div>
+            )}
 
             {phase !== "done" ? (
               <div className="progress">
@@ -411,10 +414,9 @@ export function Studio({ garments }: Props) {
                 </div>
               </div>
             ) : (
-              <p className="note" style={{ marginTop: 12 }}>
-                {cached
-                  ? "Served from the cache — this look was made before, so it cost no credit."
-                  : "The preview is not a photograph: it is generated, and the label stays on it."}
+              <p className="note comparison-note">
+                Drag to compare your photo with the AI-generated try-on.
+                {cached && " This saved result used no extra credit."}
               </p>
             )}
           </div>
