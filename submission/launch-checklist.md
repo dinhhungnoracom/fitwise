@@ -14,9 +14,9 @@ Updated 12 December 2026. Use the [official rules](https://hackthefashion-global
 
 - [ ] Confirm eligibility and join the hackathon with the user's Devpost account. The overview currently says “Students only,” while the official rules allow adults and say the rules prevail when materials conflict. An independent developer should check this with the organiser before relying on the overview.
 - [ ] Verify rights/provenance for all garment and demo images before putting the repository and video in public. The AutoClaw handoff describes the synthetic model and four garment images as AI generated, but does not retain the generation tool or licence terms.
-- [ ] Publish a public repository with licence, or share a private repository with the organiser as specified in the rules. No remote is configured today.
-- [ ] Deploy a judge-accessible preview and verify it without login. A deployment without the API key exposes the saved interactive example without spending credits. A live public deployment needs a shared rate limit and spending control first.
-- [ ] Capture screenshots of the actual running app: Studio, saved before/after, verdict, widget and mobile view. Avoid any screenshot containing the key or personal photo.
+- [x] Publish a public repository with MIT licence: https://github.com/dinhhungnoracom/fitwise. The local `.env.local` is ignored and was not pushed.
+- [ ] Deploy a judge-accessible preview and verify it without login. The Vercel build is `READY` from commit `5438d0b` with no environment variables, but project SSO currently requires a Vercel login. Automatic approval review rejected disabling SSO because it would persistently expose this project's future deployments. Explicit user approval is needed before retrying that change.
+- [x] Capture the actual running Studio, saved before/after, size verdict and widget result in `submission/gallery/`. The original PDFs are local and ignored by Git. A mobile capture remains optional.
 - [ ] Record a 1–3 minute video of the app running, explain the Clothsy AI integration, publish it publicly on YouTube or Vimeo, and verify the link.
 - [ ] Paste the verified URLs and screenshots into the Devpost form, review the final English text against the deployed build, then submit before the deadline.
 
@@ -26,4 +26,4 @@ The Devpost overview shows **1 January 2027 at 03:30 IST**, its schedule shows t
 
 ## Public demo safety
 
-Do not put the local `.env.local` or Clothsy key in Git, a video, or browser code. The project currently has no durable shared credit limit. A public deployment should omit `CLOTHSY_API_KEY` until that guard exists; judges can still explore `/demo`, and the video can show a real local API run.
+Do not put the local `.env.local` or Clothsy key in Git, a video, or browser code. The project currently has no durable shared credit limit. The Vercel project has no environment variables, so the deployment serves only the credit-free `/demo` interaction. Disabling Vercel SSO would make this and future deployment URLs public; review that access change before applying it.

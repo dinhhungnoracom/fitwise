@@ -10,3 +10,5 @@ build/
 next-env.d.ts
 .DS_Store
 .vercel
+submission/*.pdf
+submission/screenshots/

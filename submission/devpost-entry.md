@@ -60,11 +60,12 @@ The saved example at `PUBLIC_URL/demo` needs no login, photo or API credit. The 
 
 - Public demo: `PUBLIC_URL/demo`
 - App: `PUBLIC_URL`
-- Code repository: `REPOSITORY_URL`
+- Code repository: https://github.com/dinhhungnoracom/fitwise
 - Public video: `VIDEO_URL`
 
 ## Evidence and limits to retain when publishing
 
 - One successful synthetic-model try-on is saved at `public/demo/tryon-v2-linen.jpg`.
+- A second synthetic-model try-on succeeded locally through the widget on 12 December 2026. The submitted gallery includes captures of that result.
 - The size charts are illustrative; the score is uncalibrated.
 - No shopper research, measured return reduction, saved looks, share links, production merchant integration, database, or cross-instance budget guard has been completed.

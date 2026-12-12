@@ -7,21 +7,22 @@ import { verdictFor, type Garment } from "@/lib/sizing";
 
 export function DemoVerdict({ garment }: { garment: Garment }) {
   const [usualSize, setUsualSize] = useState("M");
-  const [chestCm, setChestCm] = useState("100");
+  const [chestCm, setChestCm] = useState("");
+  const hasChest = chestCm.trim() !== "";
   const chest = Number(chestCm);
-  const validChest = Number.isFinite(chest) && chest >= 60 && chest <= 160;
+  const validChest = !hasChest || (Number.isFinite(chest) && chest >= 60 && chest <= 160);
   const verdict = verdictFor(garment, {
     heightCm: 170,
     weightKg: 65,
     usualSize,
-    chestCm: validChest ? chest : 100,
+    chestCm: hasChest && validChest ? chest : undefined,
   });
 
   return (
     <div className="demo-decision">
       <div className="demo-controls">
         <p className="verdict-kicker">Try the size logic</p>
-        <p className="note">Adjust a sample adult&apos;s measurements. The saved try-on image does not change.</p>
+        <p className="note">Leave chest blank to use a rough estimate from 170 cm and 65 kg, or enter a measured value. The saved image does not change.</p>
         <div className="fields">
           <div className="field">
             <label htmlFor="demo-chest">Measured chest (cm)</label>
@@ -31,6 +32,7 @@ export function DemoVerdict({ garment }: { garment: Garment }) {
               inputMode="decimal"
               min="60"
               max="160"
+              placeholder="Optional"
               value={chestCm}
               onChange={(event) => setChestCm(event.target.value)}
               aria-invalid={!validChest}

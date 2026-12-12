@@ -8,7 +8,7 @@ Target: 1:45–2:15, English narration and on-screen text. Record the working ap
 | 0:15–0:40 | Studio: consent, sample shopper numbers, linen garment | “An adult shopper gives consent, adds a photo, and selects a piece. The garment carries its own size chart and ease range.” |
 | 0:40–1:05 | Real try-on in progress, then result | “Our server uploads the images to Clothsy AI, starts the try-on, and polls until the generated image is ready. The API key stays on the server.” |
 | 1:05–1:25 | Result and expanded verdict explanation | “The recommendation shows the chest measurement and the room left in the garment. This is a demo chart and an explainable rule, not a validated return prediction.” |
-| 1:25–1:45 | `/demo`, change chest from 100 to 90 | “Judges can explore the saved Clothsy result without using a credit. Changing the sample chest size updates the verdict, while the saved image stays fixed.” |
+| 1:25–1:45 | `/demo`, enter a 100 cm measured chest | “Judges can explore the saved Clothsy result without using a credit. Entering a measured chest updates the verdict, while the saved image stays fixed.” |
 | 1:45–2:05 | Widget page, show synthetic demo option and garment rail | “A product-page widget shows how the same flow could sit beside a retailer's size choices. Next, we would connect verified brand charts and add durable credit controls.” |
 
 Recording notes:
