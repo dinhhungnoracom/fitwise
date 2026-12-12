@@ -16,6 +16,7 @@ export default function DemoPage() {
       <header className="top">
         <div className="wordmark">Fitwise <span>Example result</span></div>
         <div className="top-right">
+          <Link className="chip" href="/turntable">3D fitting room</Link>
           <Link className="chip" href="/widget">Store widget</Link>
           <Link className="chip" href="/">Studio</Link>
         </div>
