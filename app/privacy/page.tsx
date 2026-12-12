@@ -4,16 +4,16 @@ export default function PrivacyPage() {
   return (
     <main className="wrap">
       <header className="top">
-        <div className="wordmark">Fitwise <span>photo privacy</span></div>
+        <div className="wordmark">Fitwise <span>Photo privacy</span></div>
         <div className="top-right">
-          <Link className="chip" href="/">Studio →</Link>
-          <Link className="chip" href="/widget">Store widget →</Link>
+          <Link className="chip" href="/">Studio</Link>
+          <Link className="chip" href="/widget">Store widget</Link>
         </div>
       </header>
 
-      <section className="hero">
+      <section className="hero hero-compact">
         <div>
-          <h1>Your photo, <em>your choice.</em></h1>
+          <h1>Your photo, your choice</h1>
           <p>Fitwise is a local hackathon prototype. This notice describes what happens when you use its live try-on.</p>
         </div>
         <aside>

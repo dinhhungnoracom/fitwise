@@ -7,44 +7,40 @@ export default function Home() {
   return (
     <main className="wrap">
       <header className="top">
-        <div className="wordmark">
-          Fitwise <span>try-on + size verdict</span>
-        </div>
+        <div className="wordmark">Fitwise <span>Try-on and size verdict</span></div>
         <div className="top-right">
-          <span className="chip">
-            <span className="dot" /> Try-on by Clothsy AI
-          </span>
           <Link className="chip" href="/widget">
-            Store widget →
+            Store widget
           </Link>
+          <Link className="chip" href="/demo">Saved example</Link>
         </div>
       </header>
 
-      <section className="hero">
-        <div>
-          <h1>
-            See it on you.
-            <br />
-            Then <em>know the size.</em>
-          </h1>
+      <section className="hero hero-studio">
+        <div className="hero-copy">
+          <h1>Try it on<br />Check the size</h1>
           <p>
-            Upload one photo, pick a piece. Fitwise renders the try-on, then answers the question a mirror cannot:
-            take your usual size, or go up one — decided from the garment&apos;s own measurements, with the numbers
-            shown.
+            See an AI try-on beside a size suggestion drawn from the garment&apos;s measurements. Every recommendation shows its numbers.
           </p>
+          <div className="hero-actions">
+            <a className="hero-action" href="#fitting-room">Start a try-on</a>
+            <Link className="hero-secondary" href="/demo">View saved result</Link>
+          </div>
         </div>
-        <aside>
-          <strong>Most returns are a sizing guess.</strong>
-          A try-on shows you the garment. It still does not tell you whether the medium you always buy is the medium
-          this brand cut, so you order both. Fitwise closes that half of the loop instead of stopping at a picture.
-        </aside>
+        <figure className="hero-proof">
+          <div className="proof-images">
+            <div><img src="/demo/model-v2.png" alt="Synthetic adult model before trying on the linen camp shirt" width="1024" height="1536" /><span>Before</span></div>
+            <div><img src="/demo/tryon-v2-linen.jpg" alt="AI-generated try-on of the linen camp shirt on the synthetic model" width="1024" height="1536" /><span>AI try-on</span></div>
+          </div>
+          <figcaption><span>Linen camp shirt · saved example</span><strong>Size M <i aria-hidden="true" /> 13.3 cm ease</strong></figcaption>
+        </figure>
       </section>
 
       <Studio garments={GARMENTS} />
 
       <section className="grid-2">
         <div className="card">
-          <h3>The verdict is arithmetic, and you can check it</h3>
+          <h2>How the size is chosen</h2>
           <ul>
             <li>Each demo piece carries an illustrative size chart, in centimetres.</li>
             <li>
@@ -56,14 +52,12 @@ export default function Home() {
           </ul>
         </div>
         <div className="card">
-          <h3>Credits and repeat requests</h3>
+          <h2>Credits and repeat requests</h2>
           <ul>
-            <li>Uploading is free; only a finished try-on costs a credit, and a failure is refunded upstream.</li>
-            <li>Results are cached per photo and garment in server memory. A cold start clears that cache.</li>
-            <li>The credit count in the button is read from the API, not hardcoded.</li>
-            <li>
-              Retryable API errors use the same idempotency key to avoid creating another job.
-            </li>
+            <li>Uploading a photo is free. A successful try-on uses one credit.</li>
+            <li>Repeating the same photo and piece reuses the result while it is cached on this server.</li>
+            <li>The button shows the current Clothsy AI credit balance.</li>
+            <li>Clothsy AI returns the credit when a try-on fails.</li>
           </ul>
         </div>
       </section>

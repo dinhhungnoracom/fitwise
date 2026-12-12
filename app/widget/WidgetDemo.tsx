@@ -152,7 +152,7 @@ export function WidgetDemo({ garments }: { garments: Garment[] }) {
 
       <div className="pdp">
         <p className="brandline">{garment.brand}</p>
-        <h1>{garment.title}</h1>
+        <h2>{garment.title}</h2>
         <p className="note">{garment.colour} · {garment.fit} cut</p>
         <p className="price">${garment.price}</p>
 

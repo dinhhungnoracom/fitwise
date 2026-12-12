@@ -16,17 +16,17 @@ export default function DemoPage() {
   return (
     <main className="wrap">
       <header className="top">
-        <div className="wordmark">Fitwise <span>example result</span></div>
+        <div className="wordmark">Fitwise <span>Example result</span></div>
         <div className="top-right">
-          <Link className="chip" href="/widget">Live widget →</Link>
-          <Link className="chip" href="/">Studio →</Link>
+          <Link className="chip" href="/widget">Store widget</Link>
+          <Link className="chip" href="/">Studio</Link>
         </div>
       </header>
 
-      <section className="hero">
+      <section className="hero hero-compact">
         <div>
-          <h1>See a finished <em>try-on.</em></h1>
-          <p>This example was generated with Clothsy AI on 12 December 2026 from a synthetic adult model and the linen camp shirt. Viewing it does not call the API or use a credit.</p>
+          <h1>A finished try-on with its size verdict</h1>
+          <p>Clothsy AI generated this preview on 12 December 2026 from a synthetic adult model and the linen camp shirt. Viewing it uses no credit.</p>
         </div>
         <aside>
           <strong>About the size verdict</strong>

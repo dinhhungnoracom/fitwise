@@ -21,7 +21,7 @@ export function VerdictCard({ verdict, garment }: { verdict: Verdict; garment?: 
       <p className="verdict-kicker">Size verdict · {garment?.brand ?? "this piece"}</p>
 
       <h3 className="verdict-word">
-        {headline.lead} <em>{headline.tail}</em>
+        {headline.lead} <span>{headline.tail}</span>
       </h3>
 
       <div className="size-row">

@@ -70,6 +70,7 @@ export function Studio({ garments }: Props) {
   async function onFile(file: File) {
     if (!consent) return;
     setFailure(null);
+    setTryon(null);
     if (!/^image\/(jpeg|png)$/.test(file.type)) {
       setFailure({ message: "That file is not a JPEG or PNG. Phone screenshots are PNG, which is fine — HEIC is not.", code: "UNSUPPORTED_IMAGE" });
       return;
@@ -225,7 +226,7 @@ export function Studio({ garments }: Props) {
 
   return (
     <>
-      <section className="board" aria-label="Fitting room">
+      <section className="board" id="fitting-room" aria-label="Fitting room">
         <div className="steps">
           <div className="step">
             <div className="step-label">
@@ -238,33 +239,18 @@ export function Studio({ garments }: Props) {
             <p className="note" style={{ marginBottom: 12 }}>
               Read the <a href="/privacy">Fitwise privacy notice</a> before choosing a photo.
             </p>
-            <div
+            <button
+              type="button"
               className="drop"
-              role="button"
-              tabIndex={0}
-              aria-disabled={!consent}
-              onClick={() => { if (consent) fileRef.current?.click(); }}
-              onKeyDown={(event) => {
-                if (consent && (event.key === "Enter" || event.key === " ")) fileRef.current?.click();
-              }}
-              aria-label={consent ? "Upload a full-length photo" : "Agree to photo processing before choosing a photo"}
+              disabled={!consent}
+              onClick={() => fileRef.current?.click()}
+              aria-label={photo ? "Replace your photo" : "Choose a full-length photo"}
             >
               {photo ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={photo.url} alt="Your photo" />
-                  <button
-                    type="button"
-                    className="drop-clear"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setPhoto(null);
-                      setTryon(null);
-                      setPhase("idle");
-                    }}
-                  >
-                    Replace
-                  </button>
+                  <span className="drop-clear">Replace photo</span>
                 </>
               ) : (
                 <div className="drop-hint">
@@ -272,7 +258,7 @@ export function Studio({ garments }: Props) {
                   One adult, full length, facing the camera. JPEG or PNG, up to 4 MB.
                 </div>
               )}
-            </div>
+            </button>
             <input
               ref={fileRef}
               type="file"
@@ -350,6 +336,7 @@ export function Studio({ garments }: Props) {
 
           <div className="action">
             <div>
+              <p className="note">One finished try-on costs one credit. A failure is refunded by the API.</p>
               <button className="primary" type="button" disabled={!ready} onClick={run}>
                 {phase === "uploading"
                   ? "Uploading…"
@@ -360,9 +347,6 @@ export function Studio({ garments }: Props) {
                       : "See it on me"}
                 <span className="cost">{remaining === null ? "1 credit" : `1 credit · ${remaining} left`}</span>
               </button>
-              <p className="note" style={{ marginTop: 8 }}>
-                One finished try-on costs one credit. A failure is refunded by the API.
-              </p>
             </div>
           </div>
         </div>
