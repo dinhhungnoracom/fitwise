@@ -8,8 +8,8 @@ Requires Node.js 24 and npm.
 
 ```sh
 npm ci
-cp .env.example .env.local
-# Add CLOTHSY_API_KEY to .env.local
+npm run setup:key
+# Paste the key in the local form shown by the command.
 npm run dev
 ```
 
