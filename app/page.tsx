@@ -57,11 +57,8 @@ export default function Home() {
           <h2>How the size is chosen</h2>
           <ul>
             <li>Each demo piece carries an illustrative size chart, in centimetres.</li>
-            <li>
-              The app picks the smallest size that leaves the ease the cut is drafted for — a relaxed jacket wants
-              12–18 cm over the chest, a knit dress 0–5 cm.
-            </li>
-            <li>Your chest overrides the estimate whenever you type one in.</li>
+            <li>Fitwise picks the smallest size with enough room at each checked measurement.</li>
+            <li>Measure chest and waist for any piece, shoulder width for outerwear, and hips for the dress.</li>
             <li>Every reason line shows the numbers behind the pick, including when the piece simply runs small.</li>
           </ul>
         </div>

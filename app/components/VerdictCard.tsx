@@ -8,7 +8,7 @@ const HEADLINE: Record<Verdict["advice"], { lead: string; tail: string }> = {
   "size down one": { lead: "Go one", tail: "size down" },
   "size up two": { lead: "Go two", tail: "sizes up" },
   "size down two": { lead: "Go two", tail: "sizes down" },
-  "outside the chart": { lead: "This piece", tail: "runs small" },
+  "outside the chart": { lead: "No size", tail: "fits this chart" },
 };
 
 export function VerdictCard({ verdict, garment }: { verdict: Verdict; garment?: Garment }) {
@@ -24,16 +24,15 @@ export function VerdictCard({ verdict, garment }: { verdict: Verdict; garment?: 
         {headline.lead} <span>{headline.tail}</span>
       </h3>
 
-      <div className="size-row">
-        <div className="size-badge" aria-hidden="true">
-          {verdict.recommendedSize}
+      {verdict.advice !== "outside the chart" && (
+        <div className="size-row">
+          <div className="size-badge" aria-hidden="true">{verdict.recommendedSize}</div>
+          <div className="size-copy">
+            <b>Size {verdict.recommendedSize}</b> meets the checked measurements on this chart. Your usual size is{" "}
+            <b>{verdict.usualSize}</b>.
+          </div>
         </div>
-        <div className="size-copy">
-          <b>Size {verdict.recommendedSize}</b> is the one this chart points at, for a{" "}
-          {verdict.bodyChestCm} cm chest and this {garment?.fit ?? "cut"} cut. You said your usual size is{" "}
-          <b>{verdict.usualSize}</b>.
-        </div>
-      </div>
+      )}
 
       <div className="risk">
         <div className="risk-top">
@@ -62,10 +61,9 @@ export function VerdictCard({ verdict, garment }: { verdict: Verdict; garment?: 
       <details className="how">
         <summary>How this verdict is computed</summary>
         <p>
-          This demo garment&apos;s listed measurements decide the size: the app picks the smallest size whose
-          chest measurement leaves at least the ease used in this demo ({garment?.ease.min} cm). Your chest comes from
-          your measurement when you give one, and otherwise from a rough height-and-weight estimate. The fit mismatch
-          score is a heuristic; it has not been calibrated against actual returns. The four size charts are illustrative.
+          Fitwise picks the smallest size with enough room at each checked measurement. It estimates your chest
+          from height and weight when you leave it blank. Other areas are checked when you enter them.
+          The charts and fit mismatch score are illustrative.
         </p>
       </details>
     </div>

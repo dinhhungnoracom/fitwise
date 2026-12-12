@@ -103,3 +103,19 @@ test("the verdict is always defensible: no NaN, risk inside 5-92", () => {
     }
   }
 });
+
+test("shirt waist can drive size up even when the chest fits", () => {
+  const verdict = verdictFor(shirt, { heightCm: 170, weightKg: 65, usualSize: "M", chestCm: 92, waistCm: 95 });
+  assert.equal(verdict.recommendedSize, "L");
+  assert.ok(verdict.reasons.some((reason) => reason === "Size M falls short at the waist."));
+});
+
+test("hips constrain dress sizing while shoulders only constrain outerwear with a chart", () => {
+  const shopper = { heightCm: 170, weightKg: 65, usualSize: "M", chestCm: 85, waistCm: 68, hipCm: 95, shoulderCm: 50 };
+  const dress = { ...slimDress, sizeChart: slimDress.sizeChart.map((row, index) => ({ ...row, hip: 84 + index * 4 })) };
+  assert.equal(verdictFor(dress, shopper).recommendedSize, "L");
+  assert.equal(verdictFor(dress, { ...shopper, hipCm: 125 }).advice, "outside the chart");
+  const jacket: Garment = { ...shirt, kind: "jacket", sizeChart: shirt.sizeChart.map((row, index) => ({ ...row, shoulder: 42 + index * 3 })) };
+  assert.equal(verdictFor(jacket, shopper).recommendedSize, "L");
+  assert.equal(verdictFor(shirt, shopper).recommendedSize, "S");
+});

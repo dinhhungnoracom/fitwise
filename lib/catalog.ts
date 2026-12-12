@@ -20,11 +20,11 @@ export const GARMENTS: Garment[] = [
     image: "/garments/denim-jacket.jpg",
     colour: "Washed indigo",
     sizeChart: [
-      { size: "XS", chest: 96, waist: 82, length: 52 },
-      { size: "S", chest: 100, waist: 86, length: 53 },
-      { size: "M", chest: 105, waist: 91, length: 54 },
-      { size: "L", chest: 112, waist: 98, length: 55 },
-      { size: "XL", chest: 119, waist: 105, length: 56 },
+      { size: "XS", chest: 96, waist: 82, shoulder: 40, length: 52 },
+      { size: "S", chest: 100, waist: 86, shoulder: 42, length: 53 },
+      { size: "M", chest: 105, waist: 91, shoulder: 44, length: 54 },
+      { size: "L", chest: 112, waist: 98, shoulder: 46, length: 55 },
+      { size: "XL", chest: 119, waist: 105, shoulder: 48, length: 56 },
     ],
   },
   {
@@ -58,11 +58,11 @@ export const GARMENTS: Garment[] = [
     image: "/garments/knit-dress.jpg",
     colour: "Charcoal",
     sizeChart: [
-      { size: "XS", chest: 79, waist: 61, length: 118 },
-      { size: "S", chest: 83, waist: 65, length: 119 },
-      { size: "M", chest: 87, waist: 69, length: 120 },
-      { size: "L", chest: 92, waist: 74, length: 121 },
-      { size: "XL", chest: 98, waist: 80, length: 122 },
+      { size: "XS", chest: 79, waist: 61, hip: 84, length: 118 },
+      { size: "S", chest: 83, waist: 65, hip: 88, length: 119 },
+      { size: "M", chest: 87, waist: 69, hip: 92, length: 120 },
+      { size: "L", chest: 92, waist: 74, hip: 97, length: 121 },
+      { size: "XL", chest: 98, waist: 80, hip: 103, length: 122 },
     ],
   },
   {
@@ -77,10 +77,10 @@ export const GARMENTS: Garment[] = [
     image: "/garments/wool-overshirt.jpg",
     colour: "Oat melton",
     sizeChart: [
-      { size: "S", chest: 108, waist: 96, length: 70 },
-      { size: "M", chest: 113, waist: 101, length: 71 },
-      { size: "L", chest: 120, waist: 108, length: 72 },
-      { size: "XL", chest: 127, waist: 115, length: 73 },
+      { size: "S", chest: 108, waist: 96, shoulder: 45, length: 70 },
+      { size: "M", chest: 113, waist: 101, shoulder: 47, length: 71 },
+      { size: "L", chest: 120, waist: 108, shoulder: 49, length: 72 },
+      { size: "XL", chest: 127, waist: 115, shoulder: 51, length: 73 },
     ],
   },
 ];

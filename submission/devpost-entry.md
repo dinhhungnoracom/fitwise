@@ -26,15 +26,15 @@ A try-on image can help a shopper imagine a garment, but the buying decision sti
 
 ### What it does
 
-In the Studio, an adult shopper agrees to the photo upload, chooses one of four demo garments, enters their usual size and body measurements, and requests a Clothsy AI try-on. The result appears beside a size suggestion based on that garment's illustrative chest chart and intended ease. Fitwise explains the recommendation and flags when the chart has no suitable size. A product-page widget demonstrates the same idea with a synthetic adult demo model when no personal photo is supplied.
+In the Studio, an adult shopper agrees to the photo upload, chooses one of four demo garments, enters their usual size and body measurements, and requests a Clothsy AI try-on. The result appears beside a size suggestion based on the garment's illustrative size chart and how much room its cut needs. Fitwise explains the recommendation and flags when the chart has no suitable size. A product-page widget demonstrates the same idea with a synthetic adult demo model when no personal photo is supplied.
 
-The public example page shows a saved Clothsy AI result without spending a credit. Visitors can change a sample chest measurement and usual size to see the size guidance react. The try-on image itself stays fixed on that page.
+The public example page shows a saved Clothsy AI result without spending a credit. Visitors can change sample chest and waist measurements and usual size to see the size guidance react. The try-on image itself stays fixed on that page.
 
 ### How we built it
 
 Fitwise uses Next.js, React and TypeScript. The browser prepares a JPEG photo and sends it only after consent. Server routes upload the image to Clothsy AI, start a try-on with an idempotency key, and poll for its result. The widget uses the synchronous try-on endpoint and continues polling when it returns a pending job. The Clothsy API key remains on the server. A cache in server memory avoids repeat calls on the same instance; it is not a distributed rate limit or spending control.
 
-The size engine selects the smallest chart size that reaches the garment's minimum chest ease. It uses a measured chest when provided. Otherwise, it uses an unvalidated estimate from height and weight, clearly labelled in the interface. Its fit mismatch score is a heuristic, not a measured probability of return. The four garments, charts and prices are illustrative demo data.
+The size engine selects the smallest size with enough room at every checked measurement. It accepts chest and waist for all garments, shoulder width for outerwear, and hip circumference for the dress. When chest is blank, it uses a rough estimate from height and weight. Other measurements count when entered. Shoppers can update the size suggestion before using a Clothsy credit. Its fit mismatch score is a heuristic, not a measured probability of return. The four garments, charts and prices are illustrative demo data.
 
 ### How we used Clothsy AI
 
@@ -46,7 +46,7 @@ The first synthetic model image was rejected by the API for two garments. We rep
 
 ### What we learned
 
-The size suggestion is only as credible as the garment measurements and the shopper's chest measurement. The demo exposes those inputs and its assumptions instead of presenting the heuristic score as a return prediction. We also learned to design consent and image retention into the experience before asking anyone for a photo.
+The size suggestion is only as credible as the garment measurements and the shopper's body measurements. The demo exposes those inputs and its assumptions instead of presenting the heuristic score as a return prediction. We also learned to design consent and image retention into the experience before asking anyone for a photo.
 
 ### What's next
 

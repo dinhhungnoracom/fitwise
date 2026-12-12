@@ -1048,18 +1048,6 @@ footer {
   max-width: 100%;
 }
 
-.mini-verdict {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 13.5px;
-  color: var(--ink-70);
-}
-
-.mini-verdict b {
-  color: var(--ink);
-}
-
 .pill {
   font-size: 12px;
   letter-spacing: 0;
@@ -1208,4 +1196,30 @@ footer {
 
 @keyframes indet {
   to { transform: translateX(300%); }
+}
+
+.measurement-fields {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 16px 0 12px;
+}
+
+.measurement-fields legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.measurement-fields [aria-invalid="true"] {
+  border-color: var(--accent);
+}
+
+.measurement-preview {
+  margin-block: 12px;
+}
+
+.measurement-preview .reasons {
+  margin-top: 8px;
 }

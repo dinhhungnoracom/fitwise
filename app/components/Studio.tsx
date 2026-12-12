@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { MeasurementFields, readMeasurements, SizePreview, type MeasurementValues } from "./MeasurementFields";
+import { sanitiseShopper } from "@/lib/shopper";
 import { TryOnComparison } from "./TryOnComparison";
 import { VerdictCard } from "./VerdictCard";
 import { preparePhoto } from "@/lib/photo-client";
-import type { Garment, Verdict } from "@/lib/sizing";
+import { verdictFor, type Garment, type Verdict } from "@/lib/sizing";
 
 type Props = { garments: Garment[] };
 
@@ -25,7 +27,7 @@ export function Studio({ garments }: Props) {
   const [height, setHeight] = useState("170");
   const [weight, setWeight] = useState("65");
   const [usualSize, setUsualSize] = useState("M");
-  const [chest, setChest] = useState("");
+  const [measurements, setMeasurements] = useState<MeasurementValues>({});
   const [consent, setConsent] = useState(false);
 
   const [phase, setPhase] = useState<Phase>("idle");
@@ -41,6 +43,10 @@ export function Studio({ garments }: Props) {
   const startedAt = useRef(0);
 
   const garment = useMemo(() => garments.find((g) => g.id === garmentId) ?? garments[0], [garmentId, garments]);
+  const measured = readMeasurements(garment, measurements);
+  const shopper = measured && sanitiseShopper({ heightCm: Number(height), weightKg: Number(weight), usualSize, ...measured });
+  const currentVerdict = shopper ? verdictFor(garment, shopper) : null;
+
 
   const refreshCredits = useCallback(async () => {
     try {
@@ -114,7 +120,7 @@ export function Studio({ garments }: Props) {
   }
 
   async function run() {
-    if (!photo?.id || !garment) return;
+    if (!photo?.id || !garment || !shopper) return;
 
     setFailure(null);
     setTryon(null);
@@ -129,12 +135,7 @@ export function Studio({ garments }: Props) {
       personImageId: photo.id,
       garmentId: garment.id,
       consent,
-      shopper: {
-        heightCm: Number(height),
-        weightKg: Number(weight),
-        usualSize,
-        chestCm: chest.trim() ? Number(chest) : undefined,
-      },
+      shopper,
     };
 
     try {
@@ -225,7 +226,7 @@ export function Studio({ garments }: Props) {
 
   const rendering = phase === "starting" || phase === "waiting";
   const busy = rendering || phase === "uploading";
-  const ready = Boolean(photo?.id) && consent && !busy;
+  const ready = Boolean(photo?.id && shopper) && consent && !busy;
   const remaining = credits ?? null;
 
   return (
@@ -302,14 +303,9 @@ export function Studio({ garments }: Props) {
                   ))}
                 </select>
               </div>
-              <div className="field">
-                <label htmlFor="chest">Chest (cm), optional</label>
-                <input id="chest" inputMode="numeric" placeholder="measured" value={chest} onChange={(e) => setChest(e.target.value)} />
-              </div>
             </div>
-            <p className="note" style={{ marginTop: 10 }}>
-              Without a tape measure, the chest is a rough estimate from height and weight. Measure it for a more reliable size suggestion.
-            </p>
+            <MeasurementFields garment={garment} values={measurements} onChange={setMeasurements} />
+            <SizePreview verdict={currentVerdict} />
           </div>
 
           <div className="step">
@@ -421,7 +417,7 @@ export function Studio({ garments }: Props) {
             )}
           </div>
 
-          <VerdictCard verdict={verdict} garment={garment} />
+          {currentVerdict && <VerdictCard verdict={currentVerdict} garment={garment} />}
         </section>
       ) : null}
     </>

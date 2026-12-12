@@ -15,7 +15,7 @@ npm run dev
 
 Open `http://localhost:3000` for the Studio or `http://localhost:3000/widget` for the store widget. The app's photo handling notice is at `http://localhost:3000/privacy`. Keep `.env.local` private. The API key is used only in server routes.
 
-The saved example at `http://localhost:3000/demo` shows a successful synthetic-model try-on without calling the API. Its sample chest measurement and usual size are adjustable; the saved image stays fixed. When no `CLOTHSY_API_KEY` is configured, the home and widget pages explain the preview mode instead of offering a broken live request. On this Mac, if Node reports `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, run the local server with `env -u NODE_TLS_REJECT_UNAUTHORIZED NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem npm run dev` so TLS remains verified.
+The saved example at `http://localhost:3000/demo` shows a successful synthetic-model try-on without calling the API. Its sample chest, waist and usual size are adjustable; the saved image stays fixed. When no `CLOTHSY_API_KEY` is configured, the home and widget pages explain the preview mode instead of offering a broken live request. On this Mac, if Node reports `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, run the local server with `env -u NODE_TLS_REJECT_UNAUTHORIZED NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem npm run dev` so TLS remains verified.
 
 ```sh
 npm run lint
@@ -35,7 +35,7 @@ In-memory caches deduplicate requests within one server instance and keep the sa
 
 ## Size suggestion limits
 
-The recommendation chooses the first size whose chest measurement meets the demo garment's ease threshold. A measured chest value is preferable. If it is omitted, the app uses an unvalidated height-and-weight heuristic. The fit mismatch score is a heuristic on a 0–100 scale, **not** a measured probability of return. The size charts and prices are illustrative, and the preview is AI generated.
+The recommendation chooses the first size that meets the minimum room for every checked measurement. The forms offer chest and waist for all four pieces, shoulder width for jackets and overshirts, and hips for the dress. Extra measurements are optional and are only checked when entered. A measured chest value is preferable. If it is omitted, the app uses an unvalidated height-and-weight heuristic. The fit mismatch score is a heuristic on a 0–100 scale, **not** a measured probability of return. The size charts and prices are illustrative, and the preview is AI generated.
 
 ## Deployment
 

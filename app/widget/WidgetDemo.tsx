@@ -4,7 +4,8 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 import { TryOnComparison } from "@/app/components/TryOnComparison";
-import type { Garment, Verdict } from "@/lib/sizing";
+import { MeasurementFields, readMeasurements, SizePreview, type MeasurementValues } from "@/app/components/MeasurementFields";
+import { verdictFor, type Garment } from "@/lib/sizing";
 import { preparePhoto } from "@/lib/photo-client";
 
 const SIZES = ["XS", "S", "M", "L", "XL"];
@@ -12,12 +13,13 @@ const SIZES = ["XS", "S", "M", "L", "XL"];
 type State =
   | { kind: "idle" }
   | { kind: "working" }
-  | { kind: "done"; url: string; verdict: Verdict; cached: boolean; demoPhoto: boolean }
+  | { kind: "done"; url: string; cached: boolean; demoPhoto: boolean }
   | { kind: "error"; message: string; code?: string };
 
 export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liveEnabled: boolean }) {
   const [garmentId, setGarmentId] = useState(garments[1]?.id ?? garments[0].id);
   const [size, setSize] = useState("M");
+  const [measurements, setMeasurements] = useState<MeasurementValues>({});
   const [photoId, setPhotoId] = useState<string | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
@@ -26,6 +28,10 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
   const running = useRef(false);
 
   const garment = useMemo(() => garments.find((g) => g.id === garmentId) ?? garments[0], [garmentId, garments]);
+  const measured = readMeasurements(garment, measurements);
+  const shopper = { heightCm: 170, weightKg: 65, usualSize: size, ...measured };
+  const verdict = measured ? verdictFor(garment, shopper) : null;
+
 
   async function upload(file: File) {
     if (!consent || uploading || running.current) return;
@@ -56,7 +62,7 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
   }
 
   async function tryOn() {
-    if (running.current || !consent || uploading) return;
+    if (running.current || !consent || uploading || !measured) return;
     running.current = true;
     setState({ kind: "working" });
     try {
@@ -67,7 +73,7 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
           garmentId: garment.id,
           personImageId: photoId ?? undefined,
           consent,
-          shopper: { heightCm: 170, weightKg: 65, usualSize: size },
+          shopper,
         }),
       });
       const data = await res.json();
@@ -108,7 +114,6 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
       setState({
         kind: "done",
         url: result.resultUrl,
-        verdict: data.verdict,
         cached: Boolean(data.cached),
         demoPhoto: Boolean(data.demoPhoto),
       });
@@ -178,6 +183,10 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
           </div>
         </div>
 
+        <MeasurementFields garment={garment} values={measurements} onChange={setMeasurements} />
+        <p className="note">Without a chest measurement, this widget uses a sample estimate from 170 cm and 65 kg.</p>
+        <SizePreview verdict={verdict} />
+
         {liveEnabled ? (
           <>
             <label className="consent" style={{ marginTop: 18, marginBottom: 10 }}>
@@ -204,7 +213,7 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
             </div>
 
             <form action="/api/widget" method="POST" onSubmit={(event) => { event.preventDefault(); void tryOn(); }}>
-              <button className="primary" type="submit" disabled={!consent || state.kind === "working" || uploading}>
+              <button className="primary" type="submit" disabled={!consent || state.kind === "working" || uploading || !measured}>
                 {state.kind === "working" ? "Making the try-on…" : "Try it on"}
                 <span className="cost">1 credit</span>
               </button>
@@ -235,16 +244,11 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
               />
               <p className="note comparison-note">Drag to compare the original with the AI-generated try-on.</p>
 
-              <div className="mini-verdict">
-                <span className={`pill ${state.verdict.advice === "true to size" ? "ok" : state.verdict.returnRisk > 50 ? "bad" : "warn"}`}>
-                  {state.verdict.advice}
-                </span>
-                <span>
-                  Size <b>{state.verdict.recommendedSize}</b> · fit mismatch score <b>{state.verdict.returnRisk}/100</b> for{" "}
-                  {state.verdict.usualSize}
-                </span>
-              </div>
-
+              <p className="note">
+                {verdict?.advice === "outside the chart"
+                  ? "No size meets the checked measurements."
+                  : verdict && <>Suggested size <b>{verdict.recommendedSize}</b> · {verdict.advice}</>}
+              </p>
               <p className="note">
                 {state.demoPhoto ? "Demo model (synthetic). " : ""}
                 {state.cached ? "Served from this server's cache." : "A successful try-on uses one credit."}
