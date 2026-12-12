@@ -6,7 +6,7 @@
  */
 
 const DEFAULT_BASE = "https://api.clothsyai.fabricvton.com/api/v1";
-const DEFAULT_TRYON_BASE = "https://fabricvton-api.onrender.com/api/v1";
+const DEFAULT_TRYON_BASE = "https://api.clothsyai.fabricvton.com/api/v1";
 
 export function apiBase(): string {
   return (process.env.CLOTHSY_API_BASE || DEFAULT_BASE).replace(/\/+$/, "");

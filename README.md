@@ -13,7 +13,9 @@ npm run setup:key
 npm run dev
 ```
 
-Open `http://localhost:3000` for the Studio or `http://localhost:3000/widget` for the store widget. Keep `.env.local` private. The API key is used only in server routes.
+Open `http://localhost:3000` for the Studio or `http://localhost:3000/widget` for the store widget. The app's photo handling notice is at `http://localhost:3000/privacy`. Keep `.env.local` private. The API key is used only in server routes.
+
+The saved example at `http://localhost:3000/demo` shows a successful synthetic-model try-on without calling the API. It remains viewable when the live API is unavailable. On this Mac, if Node reports `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, run the local server with `env -u NODE_TLS_REJECT_UNAUTHORIZED NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem npm run dev` so TLS remains verified.
 
 ```sh
 npm run lint
@@ -23,11 +25,13 @@ npm run build
 
 ## Clothsy integration
 
-The server uploads JPEG or PNG files (maximum 4 MB) to `/images`, starts a try-on with an idempotency key, and polls `/tryons/{id}`. The widget first calls `/tryons/sync` and polls if it returns `pending`. A success costs one Clothsy credit according to the API documentation. The app requires adult photo consent before starting either route.
+The browser requires consent before upload, re-encodes JPEG or PNG photos to a JPEG no larger than 1600 px (removing camera metadata), and sends at most 4 MB to `/images`. The upload route also requires consent. The server starts a try-on with an idempotency key and polls `/tryons/{id}`. The widget first calls `/tryons/sync` and polls if it returns `pending`. A success costs one Clothsy credit according to the API documentation.
 
-`CLOTHSY_API_BASE` defaults to `https://api.clothsyai.fabricvton.com/api/v1` for account and image calls. `CLOTHSY_TRYON_BASE` defaults to `https://fabricvton-api.onrender.com/api/v1` for try-on calls. Clothsy's introduction and endpoint pages have shown different hosts; confirm the active host with a real key before deploying.
+The bundled demo now uses `public/demo/model-v2.png`. It produced a successful try-on with the linen shirt on 12 December 2026 in 21.5 seconds; the result is saved as `public/demo/tryon-v2-linen.jpg`. The earlier model image returned `IMAGE_REJECTED` with two garments and remains in the repo for comparison.
 
-In-memory caches deduplicate requests within one server instance and keep the same idempotency key after a transport error. A new server process or another serverless instance does not share this cache. A failed try-on clears its pair cache so the next attempt gets a fresh key. Uploaded image IDs and result URLs expire upstream after about 24 hours.
+`CLOTHSY_API_BASE` and `CLOTHSY_TRYON_BASE` both default to `https://api.clothsyai.fabricvton.com/api/v1`, matching the current quickstart and endpoint documentation. The separate variables allow an endpoint override if Clothsy changes hosts.
+
+In-memory caches deduplicate requests within one server instance and keep the same idempotency key after a transport error. A new server process or another serverless instance does not share this cache. A failed try-on clears its pair cache so the next attempt gets a fresh key. Uploaded image IDs and result URLs expire upstream after about 24 hours; Clothsy AI's [API image guide](https://clothsyai.fabricvton.com/docs/api/images) says uploaded shopper photos are deleted within 35 days. Its separate widget privacy notice describes a different flow and is not linked from this API app.
 
 ## Size suggestion limits
 

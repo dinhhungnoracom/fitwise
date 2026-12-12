@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { VerdictCard } from "./VerdictCard";
+import { preparePhoto } from "@/lib/photo-client";
 import type { Garment, Verdict } from "@/lib/sizing";
 
 type Props = { garments: Garment[] };
@@ -67,6 +68,7 @@ export function Studio({ garments }: Props) {
   }, [phase]);
 
   async function onFile(file: File) {
+    if (!consent) return;
     setFailure(null);
     if (!/^image\/(jpeg|png)$/.test(file.type)) {
       setFailure({ message: "That file is not a JPEG or PNG. Phone screenshots are PNG, which is fine — HEIC is not.", code: "UNSUPPORTED_IMAGE" });
@@ -84,24 +86,27 @@ export function Studio({ garments }: Props) {
     });
     setPhase("uploading");
 
-    const body = new FormData();
-    body.append("file", file);
-
     try {
+      const prepared = await preparePhoto(file);
+      const body = new FormData();
+      body.append("file", prepared);
+      body.append("consent", "true");
       const res = await fetch("/api/images", { method: "POST", body });
       const data = await res.json();
       if (!res.ok) {
         setPhase("idle");
+        URL.revokeObjectURL(localUrl);
         setPhoto(null);
         setFailure({ message: data.error ?? "The photo could not be uploaded.", code: data.code, retryAfter: data.retryAfter });
         return;
       }
       setPhoto({ id: data.id, url: localUrl });
       setPhase("idle");
-    } catch {
+    } catch (error) {
       setPhase("idle");
+      URL.revokeObjectURL(localUrl);
       setPhoto(null);
-      setFailure({ message: "The upload did not reach the server. Check your connection and try again.", code: "NETWORK" });
+      setFailure({ message: error instanceof Error ? error.message : "The upload did not reach the server. Check your connection and try again.", code: "UPLOAD_FAILED" });
     }
   }
 
@@ -226,15 +231,23 @@ export function Studio({ garments }: Props) {
             <div className="step-label">
               <b>1</b> Your photo
             </div>
+            <label className="consent" style={{ marginBottom: 12 }}>
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <span>I am an adult in this photo and agree to upload it to Clothsy AI for a virtual try-on.</span>
+            </label>
+            <p className="note" style={{ marginBottom: 12 }}>
+              Read the <a href="/privacy">Fitwise privacy notice</a> before choosing a photo.
+            </p>
             <div
               className="drop"
               role="button"
               tabIndex={0}
-              onClick={() => fileRef.current?.click()}
+              aria-disabled={!consent}
+              onClick={() => { if (consent) fileRef.current?.click(); }}
               onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") fileRef.current?.click();
+                if (consent && (event.key === "Enter" || event.key === " ")) fileRef.current?.click();
               }}
-              aria-label="Upload a full-length photo"
+              aria-label={consent ? "Upload a full-length photo" : "Agree to photo processing before choosing a photo"}
             >
               {photo ? (
                 <>
@@ -255,9 +268,8 @@ export function Studio({ garments }: Props) {
                 </>
               ) : (
                 <div className="drop-hint">
-                  <strong>Drop a photo, or click</strong>
-                  One adult, full length, facing the camera. JPEG or PNG, up to 4 MB. It is deleted from the try-on
-                  service after 24 hours.
+                  <strong>{consent ? "Choose a photo" : "Agree above, then choose a photo"}</strong>
+                  One adult, full length, facing the camera. JPEG or PNG, up to 4 MB.
                 </div>
               )}
             </div>
@@ -265,6 +277,7 @@ export function Studio({ garments }: Props) {
               ref={fileRef}
               type="file"
               accept="image/jpeg,image/png"
+              disabled={!consent}
               hidden
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -336,14 +349,6 @@ export function Studio({ garments }: Props) {
           </div>
 
           <div className="action">
-            <label className="consent">
-              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span>
-                I am an adult in this photo and I agree to it being processed for a virtual try-on. I will not upload
-                someone else&apos;s photo.
-              </span>
-            </label>
-
             <div>
               <button className="primary" type="button" disabled={!ready} onClick={run}>
                 {phase === "uploading"
@@ -399,8 +404,8 @@ export function Studio({ garments }: Props) {
                 {tryon?.resultUrl ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={tryon.resultUrl} alt={`You wearing the ${garment?.title}`} />
-                    <span className="ai-flag">AI preview</span>
+                    <img src={tryon.resultUrl} alt={`AI-generated try-on of you wearing the ${garment?.title}`} />
+                    <span className="ai-flag">AI-generated try-on</span>
                   </>
                 ) : (
                   <div className="skeleton">

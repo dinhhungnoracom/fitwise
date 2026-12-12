@@ -27,7 +27,7 @@ test("account and try-on calls use their documented hosts without exposing the k
   await createTryOn({ personImageId: "img_person", garmentImageId: "img_garment", idempotencyKey: "test-key-123" });
 
   assert.equal(calls[0].url, "https://api.clothsyai.fabricvton.com/api/v1/account");
-  assert.equal(calls[1].url, "https://fabricvton-api.onrender.com/api/v1/tryons");
+  assert.equal(calls[1].url, "https://api.clothsyai.fabricvton.com/api/v1/tryons");
   assert.equal((calls[1].options.headers as Record<string, string>)["Idempotency-Key"], "test-key-123");
   assert.equal(JSON.parse(String(calls[1].options.body)).consent, true);
 });

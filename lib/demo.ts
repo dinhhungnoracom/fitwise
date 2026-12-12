@@ -8,5 +8,5 @@ import { bundledImageId } from "./bundled-image";
  * say so, and nothing here is reused for a shopper's own photo.
  */
 export async function demoPersonImageId(): Promise<string> {
-  return bundledImageId("demo:model", "/demo/model.jpg");
+  return bundledImageId("demo:model-v2", "/demo/model-v2.png");
 }

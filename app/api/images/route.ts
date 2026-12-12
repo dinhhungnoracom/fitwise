@@ -15,6 +15,10 @@ export async function POST(req: NextRequest) {
     const form = await req.formData();
     const file = form.get("file");
 
+    if (form.get("consent") !== "true") {
+      return badRequest("Consent is required before uploading a photo.", "CONSENT_REQUIRED");
+    }
+
     if (!(file instanceof File)) {
       return badRequest("Send the photo as a multipart 'file' field.", "NO_FILE");
     }

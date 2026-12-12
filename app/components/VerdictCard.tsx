@@ -62,7 +62,7 @@ export function VerdictCard({ verdict, garment }: { verdict: Verdict; garment?: 
       <details className="how">
         <summary>How this verdict is computed</summary>
         <p>
-          The garment&apos;s published measurements decide the size, not a guess: the app picks the smallest size whose
+          This demo garment&apos;s listed measurements decide the size: the app picks the smallest size whose
           chest measurement leaves at least the ease used in this demo ({garment?.ease.min} cm). Your chest comes from
           your measurement when you give one, and otherwise from a rough height-and-weight estimate. The fit mismatch
           score is a heuristic; it has not been calibrated against actual returns. The four size charts are illustrative.

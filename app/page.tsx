@@ -70,7 +70,7 @@ export default function Home() {
 
       <footer>
         <span>Fitwise — a hackathon build for HackTheFashion Global &apos;26.</span>
-        <span>Photos are processed by Clothsy AI and expire after 24 hours. No account, no tracking pixels.</span>
+        <span>Clothsy AI may retain uploaded photos for up to 35 days. Image IDs expire after 24 hours. No account, no tracking pixels.</span>
       </footer>
     </main>
   );

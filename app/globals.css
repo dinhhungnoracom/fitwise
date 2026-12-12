@@ -498,6 +498,10 @@ button {
   gap: 12px;
 }
 
+.demo-pair .frame {
+  aspect-ratio: 2 / 3;
+}
+
 .frame {
   position: relative;
   border-radius: 12px;

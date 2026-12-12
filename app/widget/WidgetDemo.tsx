@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 
 import type { Garment, Verdict } from "@/lib/sizing";
+import { preparePhoto } from "@/lib/photo-client";
 
 const SIZES = ["XS", "S", "M", "L", "XL"];
 
@@ -25,6 +26,7 @@ export function WidgetDemo({ garments }: { garments: Garment[] }) {
   const garment = useMemo(() => garments.find((g) => g.id === garmentId) ?? garments[0], [garmentId, garments]);
 
   async function upload(file: File) {
+    if (!consent) return;
     setState({ kind: "idle" });
     setPhotoId(null);
     setUploading(true);
@@ -32,8 +34,10 @@ export function WidgetDemo({ garments }: { garments: Garment[] }) {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     setPhotoUrl(url);
     try {
+      const prepared = await preparePhoto(file);
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", prepared);
+      body.append("consent", "true");
       const res = await fetch("/api/images", { method: "POST", body });
       const data = await res.json();
       if (!res.ok) throw data;
@@ -43,7 +47,7 @@ export function WidgetDemo({ garments }: { garments: Garment[] }) {
       setPhotoId(null);
       URL.revokeObjectURL(url);
       setPhotoUrl(null);
-      setState({ kind: "error", message: data?.error ?? "Upload failed.", code: data?.code });
+      setState({ kind: "error", message: data?.error ?? (error instanceof Error ? error.message : "Upload failed."), code: data?.code });
     } finally {
       setUploading(false);
     }
@@ -170,6 +174,12 @@ export function WidgetDemo({ garments }: { garments: Garment[] }) {
           </div>
         </div>
 
+        <label className="consent" style={{ marginTop: 18, marginBottom: 10 }}>
+          <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+          <span>I confirm the photo is of an adult who agreed to this virtual try-on, or I will use the synthetic demo image.</span>
+        </label>
+        <p className="note" style={{ marginBottom: 14 }}>Read the <a href="/privacy">Fitwise privacy notice</a> before choosing a photo.</p>
+
         <div className="widget-upload">
           <label htmlFor="widget-photo">Your photo (optional)</label>
           <input
@@ -177,6 +187,7 @@ export function WidgetDemo({ garments }: { garments: Garment[] }) {
             name="photo"
             type="file"
             accept="image/jpeg,image/png"
+            disabled={!consent}
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file) upload(file);
@@ -187,11 +198,7 @@ export function WidgetDemo({ garments }: { garments: Garment[] }) {
         </div>
 
         <form action="/api/widget" method="POST" onSubmit={(event) => { event.preventDefault(); void tryOn(); }}>
-          <label className="consent" style={{ marginBottom: 14 }}>
-            <input type="checkbox" name="consent" checked={consent} required onChange={(event) => setConsent(event.target.checked)} />
-            <span>I confirm this is the synthetic demo image or a photo of one adult who agreed to this virtual try-on.</span>
-          </label>
-          <button className="primary" type="submit" disabled={state.kind === "working" || uploading}>
+          <button className="primary" type="submit" disabled={!consent || state.kind === "working" || uploading}>
             {state.kind === "working" ? "Making the try-on…" : "Try it on"}
             <span className="cost">1 credit</span>
           </button>
@@ -209,8 +216,8 @@ export function WidgetDemo({ garments }: { garments: Garment[] }) {
             <div style={{ display: "grid", gap: 12 }}>
               <div className="frame" style={{ aspectRatio: "4 / 5" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={state.url} alt={`Try-on of the ${garment.title}`} />
-                <span className="ai-flag">AI preview</span>
+                <img src={state.url} alt={`AI-generated try-on of the ${garment.title}`} />
+                <span className="ai-flag">AI-generated try-on</span>
               </div>
 
               <div className="mini-verdict">

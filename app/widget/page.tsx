@@ -11,6 +11,9 @@ export default function WidgetPage() {
           Fitwise <span>store widget</span>
         </div>
         <div className="top-right">
+          <Link className="chip" href="/demo">
+            Saved example →
+          </Link>
           <span className="chip">
             <span className="dot" /> one request, one try-on
           </span>
