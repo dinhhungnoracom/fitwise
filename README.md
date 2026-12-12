@@ -15,7 +15,7 @@ npm run dev
 
 Open `http://localhost:3000` for the Studio or `http://localhost:3000/widget` for the store widget. The app's photo handling notice is at `http://localhost:3000/privacy`. Keep `.env.local` private. The API key is used only in server routes.
 
-The saved example at `http://localhost:3000/demo` shows a successful synthetic-model try-on without calling the API. It remains viewable when the live API is unavailable. On this Mac, if Node reports `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, run the local server with `env -u NODE_TLS_REJECT_UNAUTHORIZED NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem npm run dev` so TLS remains verified.
+The saved example at `http://localhost:3000/demo` shows a successful synthetic-model try-on without calling the API. Its sample chest measurement and usual size are adjustable; the saved image stays fixed. When no `CLOTHSY_API_KEY` is configured, the home and widget pages explain the preview mode instead of offering a broken live request. On this Mac, if Node reports `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, run the local server with `env -u NODE_TLS_REJECT_UNAUTHORIZED NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem npm run dev` so TLS remains verified.
 
 ```sh
 npm run lint
@@ -39,6 +39,8 @@ The recommendation chooses the first size whose chest measurement meets the demo
 
 ## Deployment
 
-Set `CLOTHSY_API_KEY` as a server environment variable. Confirm credit balance and one real end-to-end try-on before inviting users. Public try-on routes should have shared rate limiting and credit protection before an unrestricted launch; the current in-memory cache alone is not a spending control.
+For a credit-free public preview, deploy without `CLOTHSY_API_KEY`. The home and widget pages then link to the saved, interactive `/demo` example instead of offering a live request. For live try-on, set `CLOTHSY_API_KEY` as a server environment variable. Confirm credit balance and one real end-to-end try-on before inviting users. Public try-on routes should have shared rate limiting and credit protection before an unrestricted launch; the current in-memory cache alone is not a spending control.
+
+See [the Devpost copy](submission/devpost-entry.md) and [video plan](submission/video-plan.md) for the hackathon handoff. Both describe only implemented behavior; public links and media still need to be filled in.
 
 MIT licensed. See [LICENSE](LICENSE).

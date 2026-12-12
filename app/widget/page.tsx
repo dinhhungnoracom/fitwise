@@ -4,6 +4,7 @@ import { GARMENTS } from "@/lib/catalog";
 import { WidgetDemo } from "./WidgetDemo";
 
 export default function WidgetPage() {
+  const liveEnabled = Boolean(process.env.CLOTHSY_API_KEY);
   return (
     <main className="wrap">
       <header className="top">
@@ -22,18 +23,20 @@ export default function WidgetPage() {
 
       <section className="hero hero-compact">
         <div>
-          <h1>Try on the piece from its product page</h1>
+          <h1>{liveEnabled ? "Try on the piece from its product page" : "A fitting room on the product page"}</h1>
           <p>
-            This store demo pairs the garment preview with a size suggestion. Choose a piece and try it on below.
+            {liveEnabled
+              ? "This store demo pairs the garment preview with a size suggestion. Choose a piece and try it on below."
+              : "Explore how a virtual fitting room could sit beside the product's size choices. The saved example shows a real Clothsy AI result and adjustable size guidance."}
           </p>
         </div>
         <aside>
-          <strong>No photo to hand?</strong>
-          Leave the uploader empty to use the synthetic adult model.
+          <strong>{liveEnabled ? "No photo to hand?" : "Credit-free preview"}</strong>
+          {liveEnabled ? "Leave the uploader empty to use the synthetic adult model." : "Open the saved example to inspect a generated result without uploading a photo."}
         </aside>
       </section>
 
-      <WidgetDemo garments={GARMENTS} />
+      <WidgetDemo garments={GARMENTS} liveEnabled={liveEnabled} />
 
       <footer>
         <span>Fitwise store widget · Try-on by Clothsy AI</span>

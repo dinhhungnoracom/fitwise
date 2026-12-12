@@ -4,6 +4,7 @@ import { Studio } from "./components/Studio";
 import { GARMENTS } from "@/lib/catalog";
 
 export default function Home() {
+  const liveEnabled = Boolean(process.env.CLOTHSY_API_KEY);
   return (
     <main className="wrap">
       <header className="top">
@@ -23,7 +24,7 @@ export default function Home() {
             See an AI try-on beside a size suggestion drawn from the garment&apos;s measurements. Every recommendation shows its numbers.
           </p>
           <div className="hero-actions">
-            <a className="hero-action" href="#fitting-room">Start a try-on</a>
+            <a className="hero-action" href={liveEnabled ? "#fitting-room" : "/demo"}>{liveEnabled ? "Start a try-on" : "Explore the demo"}</a>
             <Link className="hero-secondary" href="/demo">View saved result</Link>
           </div>
         </div>
@@ -36,7 +37,18 @@ export default function Home() {
         </figure>
       </section>
 
-      <Studio garments={GARMENTS} />
+      {liveEnabled ? (
+        <Studio garments={GARMENTS} />
+      ) : (
+        <section className="board preview-notice" id="fitting-room">
+          <div>
+            <p className="verdict-kicker">Judge preview</p>
+            <h2>Explore a real Clothsy AI result</h2>
+            <p>The saved try-on and adjustable size suggestion are available without a key or a photo. Live generation is available when this app is configured with a server-side Clothsy API key.</p>
+          </div>
+          <Link className="hero-action" href="/demo">Open the example</Link>
+        </section>
+      )}
 
       <section className="grid-2">
         <div className="card">
@@ -56,7 +68,7 @@ export default function Home() {
           <ul>
             <li>Uploading a photo is free. A successful try-on uses one credit.</li>
             <li>Repeating the same photo and piece reuses the result while it is cached on this server.</li>
-            <li>The button shows the current Clothsy AI credit balance.</li>
+            <li>On a configured live instance, the button shows the current Clothsy AI credit balance.</li>
             <li>Clothsy AI returns the credit when a try-on fails.</li>
           </ul>
         </div>

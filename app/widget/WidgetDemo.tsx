@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
 
 import type { Garment, Verdict } from "@/lib/sizing";
 import { preparePhoto } from "@/lib/photo-client";
@@ -13,7 +14,7 @@ type State =
   | { kind: "done"; url: string; verdict: Verdict; cached: boolean; demoPhoto: boolean }
   | { kind: "error"; message: string; code?: string };
 
-export function WidgetDemo({ garments }: { garments: Garment[] }) {
+export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liveEnabled: boolean }) {
   const [garmentId, setGarmentId] = useState(garments[1]?.id ?? garments[0].id);
   const [size, setSize] = useState("M");
   const [photoId, setPhotoId] = useState<string | null>(null);
@@ -174,35 +175,44 @@ export function WidgetDemo({ garments }: { garments: Garment[] }) {
           </div>
         </div>
 
-        <label className="consent" style={{ marginTop: 18, marginBottom: 10 }}>
-          <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-          <span>I confirm the photo is of an adult who agreed to this virtual try-on, or I will use the synthetic demo image.</span>
-        </label>
-        <p className="note" style={{ marginBottom: 14 }}>Read the <a href="/privacy">Fitwise privacy notice</a> before choosing a photo.</p>
+        {liveEnabled ? (
+          <>
+            <label className="consent" style={{ marginTop: 18, marginBottom: 10 }}>
+              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+              <span>I confirm the photo is of an adult who agreed to this virtual try-on, or I will use the synthetic demo image.</span>
+            </label>
+            <p className="note" style={{ marginBottom: 14 }}>Read the <a href="/privacy">Fitwise privacy notice</a> before choosing a photo.</p>
 
-        <div className="widget-upload">
-          <label htmlFor="widget-photo">Your photo (optional)</label>
-          <input
-            id="widget-photo"
-            name="photo"
-            type="file"
-            accept="image/jpeg,image/png"
-            disabled={!consent}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) upload(file);
-            }}
-          />
-          <span className="note">Leave empty to use the synthetic adult demo image.</span>
-          {uploading ? <span className="note" role="status">Uploading photo…</span> : null}
-        </div>
+            <div className="widget-upload">
+              <label htmlFor="widget-photo">Your photo (optional)</label>
+              <input
+                id="widget-photo"
+                name="photo"
+                type="file"
+                accept="image/jpeg,image/png"
+                disabled={!consent}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) upload(file);
+                }}
+              />
+              <span className="note">Leave empty to use the synthetic adult demo image.</span>
+              {uploading ? <span className="note" role="status">Uploading photo…</span> : null}
+            </div>
 
-        <form action="/api/widget" method="POST" onSubmit={(event) => { event.preventDefault(); void tryOn(); }}>
-          <button className="primary" type="submit" disabled={!consent || state.kind === "working" || uploading}>
-            {state.kind === "working" ? "Making the try-on…" : "Try it on"}
-            <span className="cost">1 credit</span>
-          </button>
-        </form>
+            <form action="/api/widget" method="POST" onSubmit={(event) => { event.preventDefault(); void tryOn(); }}>
+              <button className="primary" type="submit" disabled={!consent || state.kind === "working" || uploading}>
+                {state.kind === "working" ? "Making the try-on…" : "Try it on"}
+                <span className="cost">1 credit</span>
+              </button>
+            </form>
+          </>
+        ) : (
+          <div className="preview-widget-note">
+            <p>This preview has no live API key. Explore the saved Clothsy AI result and change the sample size measurements without using a credit.</p>
+            <Link className="hero-action" href="/demo">View the example</Link>
+          </div>
+        )}
 
         {state.kind === "error" ? (
           <p className="warn" role="alert" style={{ marginTop: 12 }}>
@@ -237,10 +247,10 @@ export function WidgetDemo({ garments }: { garments: Garment[] }) {
             </div>
           ) : (
             <div>
-              <p className="note">
+              {liveEnabled ? <p className="note">
                 Click Try it on to generate a preview and size verdict. If rendering continues after the first response,
                 this page checks until the result is ready.
-              </p>
+              </p> : <p className="note">The live widget is shown on an instance configured with a server-side Clothsy API key.</p>}
               {photoUrl ? <p className="note">Using your photo.</p> : null}
             </div>
           )}

@@ -1,8 +1,7 @@
 import Link from "next/link";
 
-import { VerdictCard } from "@/app/components/VerdictCard";
+import { DemoVerdict } from "@/app/demo/DemoVerdict";
 import { GARMENTS } from "@/lib/catalog";
-import { verdictFor } from "@/lib/sizing";
 
 const garment = (() => {
   const item = GARMENTS.find((candidate) => candidate.id === "linen-shirt");
@@ -10,9 +9,8 @@ const garment = (() => {
   return item;
 })();
 
-const verdict = verdictFor(garment, { heightCm: 170, weightKg: 65, usualSize: "M" });
-
 export default function DemoPage() {
+  const liveEnabled = Boolean(process.env.CLOTHSY_API_KEY);
   return (
     <main className="wrap">
       <header className="top">
@@ -25,12 +23,12 @@ export default function DemoPage() {
 
       <section className="hero hero-compact">
         <div>
-          <h1>A finished try-on with its size verdict</h1>
-          <p>Clothsy AI generated this preview on 12 December 2026 from a synthetic adult model and the linen camp shirt. Viewing it uses no credit.</p>
+          <h1>See the result. Explore the size decision.</h1>
+          <p>Clothsy AI generated this preview on 12 December 2026 from a synthetic adult model and the linen camp shirt. Change the sample measurements to see how the size guidance responds. Viewing this page uses no credit.</p>
         </div>
         <aside>
           <strong>About the size verdict</strong>
-          The example uses 170 cm, 65 kg and usual size M. The garment chart is illustrative, and the chest estimate is unvalidated.
+          The try-on image is a saved result and stays the same when the measurements change. The garment chart is illustrative, and the chest estimate is unvalidated.
         </aside>
       </section>
 
@@ -50,9 +48,9 @@ export default function DemoPage() {
               <figcaption>After · Clothsy AI</figcaption>
             </figure>
           </div>
-          <p className="note" style={{ marginTop: 12 }}>This is a saved example. Try the live widget to use another garment or your own photo.</p>
+          <p className="note" style={{ marginTop: 12 }}>The image is a saved Clothsy AI result. The size suggestion below updates locally without another API call. {liveEnabled ? "Use the live Studio for a new photo or garment." : "Live generation is available on a configured instance."}</p>
         </div>
-        <VerdictCard verdict={verdict} garment={garment} />
+        <DemoVerdict garment={garment} />
       </section>
     </main>
   );
