@@ -44,3 +44,9 @@ For a credit-free public preview, deploy without `CLOTHSY_API_KEY`. The home and
 See [the Devpost copy](submission/devpost-entry.md) and [video plan](submission/video-plan.md) for the hackathon handoff. Both describe only implemented behavior; public links and media still need to be filled in.
 
 MIT licensed. See [LICENSE](LICENSE).
+
+### Live judging
+
+The public catalog and saved comparisons require no credentials. The restricted production page at `/judge` only accepts catalog pieces and their bundled synthetic adult models. Its server route uses separate server-only secrets `FITWISE_JUDGE_CODE` (random, at least 20 characters) and `FITWISE_JUDGE_API_KEY`, and a private Vercel Blob store. Keep `CLOTHSY_API_KEY` unset on the public deployment so the ordinary live routes stay disabled.
+
+The event has 13 create-only reservation markers including one operator test. The remaining 12 attempts are shared through January 8, 2027 UTC. Failed or timed-out submissions keep their reservation. Polling requires a job-specific ticket and never consumes another slot. Storage holds only reservation markers. Never delete these markers during judging or publish the access code.

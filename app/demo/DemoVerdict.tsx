@@ -16,7 +16,7 @@ export function DemoVerdict({ garment }: { garment: Garment }) {
     <div className="demo-decision">
       <div className="demo-controls">
         <p className="verdict-kicker">Try the size logic</p>
-        <p className="note">Leave chest blank to use a rough estimate from 170 cm and 65 kg, or enter a measured value. The saved image does not change.</p>
+        <p className="note">Leave chest blank to use a rough estimate from 170 cm and 65 kg, or enter a measured value. Changing measurements does not regenerate the image.</p>
         <div className="fields">
           <div className="field">
             <label htmlFor="demo-usual">Usual size</label>

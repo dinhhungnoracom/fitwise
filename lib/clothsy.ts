@@ -48,6 +48,7 @@ export class ClothsyError extends Error {
 }
 
 type RequestOptions = {
+  serverKey?: string;
   method?: "GET" | "POST";
   body?: BodyInit;
   headers?: Record<string, string>;
@@ -57,7 +58,7 @@ type RequestOptions = {
 
 async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, headers = {}, timeoutMs = 20_000 } = opts;
-  const key = apiKey();
+  const key = opts.serverKey ?? apiKey();
 
   let res: Response;
   try {
@@ -133,7 +134,7 @@ export type Account = { credits: number; scope: "account" | "key" };
 /* ------------------------------------------------------------------- calls */
 
 /** Uploading is free — no credit is used. The id stays usable for 24 hours. */
-export async function uploadImage(file: File): Promise<UploadedImage> {
+export async function uploadImage(file: File, serverKey?: string): Promise<UploadedImage> {
   if (!/^image\/(jpeg|png)$/.test(file.type)) {
     throw new ClothsyError(400, "UNSUPPORTED_IMAGE", "Only JPEG or PNG images are supported.");
   }
@@ -145,15 +146,17 @@ export async function uploadImage(file: File): Promise<UploadedImage> {
   form.append("file", file, file.name || "photo.jpg");
 
   return request<UploadedImage>("/images", {
+    serverKey,
     method: "POST",
     body: form,
     timeoutMs: 30_000,
   });
 }
 
-export async function createTryOn(input: TryOnInput): Promise<TryOnCreated> {
+export async function createTryOn(input: TryOnInput, serverKey?: string): Promise<TryOnCreated> {
   assertInput(input);
   return retryTryOn(() => request<TryOnCreated>("/tryons", {
+    serverKey,
     method: "POST",
     body: JSON.stringify({
       ...(input.personImageId ? { personImageId: input.personImageId } : { personImageUrl: input.personImageUrl }),
@@ -200,11 +203,11 @@ async function retryTryOn<T>(call: () => Promise<T>, delays: number[]): Promise<
   }
 }
 
-export async function getTryOn(id: string): Promise<TryOnState> {
+export async function getTryOn(id: string, serverKey?: string): Promise<TryOnState> {
   if (!/^[A-Za-z0-9._-]{1,128}$/.test(id)) {
     throw new ClothsyError(400, "INVALID_ID", "That try-on id is not valid.");
   }
-  return request<TryOnState>(`/tryons/${id}`);
+  return request<TryOnState>(`/tryons/${id}`, { serverKey });
 }
 
 export async function getAccount(): Promise<Account> {
