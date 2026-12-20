@@ -1,15 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { MeasurementFields, readMeasurements, SizePreview, type MeasurementValues } from "./MeasurementFields";
 import { sanitiseShopper } from "@/lib/shopper";
+import { GarmentPicker } from "@/app/components/GarmentPicker";
 import { TryOnComparison } from "./TryOnComparison";
 import { VerdictCard } from "./VerdictCard";
 import { preparePhoto } from "@/lib/photo-client";
-import { verdictFor, type Garment, type Verdict } from "@/lib/sizing";
+import { verdictFor, type Verdict } from "@/lib/sizing";
 
-type Props = { garments: Garment[] };
+import { GARMENTS } from "@/lib/catalog";
 
 type Phase = "idle" | "uploading" | "starting" | "waiting" | "done" | "error";
 
@@ -17,12 +19,11 @@ type TryOn = { id: string; status: string; resultUrl: string | null };
 
 type Failure = { message: string; code?: string; retryAfter?: number };
 
-const SIZES = ["XS", "S", "M", "L", "XL"];
 const POLL_MS = 2500;
 const GIVE_UP_MS = 4 * 60 * 1000;
 
-export function Studio({ garments }: Props) {
-  const [garmentId, setGarmentId] = useState(garments[0]?.id ?? "");
+export function Studio() {
+  const [garment, setGarment] = useState(GARMENTS[0]);
   const [photo, setPhoto] = useState<{ id: string; url: string } | null>(null);
   const [height, setHeight] = useState("170");
   const [weight, setWeight] = useState("65");
@@ -42,7 +43,6 @@ export function Studio({ garments }: Props) {
   const pollFlag = useRef({ cancelled: false });
   const startedAt = useRef(0);
 
-  const garment = useMemo(() => garments.find((g) => g.id === garmentId) ?? garments[0], [garmentId, garments]);
   const measured = readMeasurements(garment, measurements);
   const shopper = measured && sanitiseShopper({ heightCm: Number(height), weightKg: Number(weight), usualSize, ...measured });
   const currentVerdict = shopper ? verdictFor(garment, shopper) : null;
@@ -296,7 +296,7 @@ export function Studio({ garments }: Props) {
               <div className="field">
                 <label htmlFor="usual">Usual size</label>
                 <select id="usual" value={usualSize} onChange={(e) => setUsualSize(e.target.value)}>
-                  {SIZES.map((size) => (
+                  {garment.sizeChart.map(({ size }) => (
                     <option key={size} value={size}>
                       {size}
                     </option>
@@ -312,33 +312,14 @@ export function Studio({ garments }: Props) {
             <div className="step-label">
               <b>3</b> The piece
             </div>
-            <div className="rail">
-              {garments.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="garment"
-                  aria-pressed={item.id === garmentId}
-                  disabled={rendering}
-                  onClick={() => {
-                    if (item.id === garmentId) return;
-                    setGarmentId(item.id);
-                    setTryon(null);
-                    setVerdict(null);
-                    if (phase === "done") setPhase("idle");
-                  }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.image} alt={item.title} />
-                  <span className="garment-meta">
-                    <strong>{item.title}</strong>
-                    <span>
-                      {item.fit} · ${item.price}
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
+            <GarmentPicker garment={garment} disabled={rendering} onSelect={(item) => {
+              setGarment(item);
+              if (!item.sizeChart.some(row => row.size === usualSize)) setUsualSize("M");
+              setTryon(null);
+              setVerdict(null);
+              if (phase === "done") setPhase("idle");
+            }} />
+            <Link className="chip" href={`/demo?garment=${garment.id}`}>View saved example</Link>
           </div>
 
           <div className="action">
@@ -394,7 +375,7 @@ export function Studio({ garments }: Props) {
                   <div className="skeleton">
                     {phase === "starting" ? "Sending the photo…" : "Making the preview — most take under 30 s."}
                   </div>
-                  <figcaption>After · AI try-on</figcaption>
+                  <figcaption>After</figcaption>
                 </figure>
               </div>
             )}

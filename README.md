@@ -1,6 +1,6 @@
 # Fitwise
 
-Fitwise pairs a Clothsy AI virtual try-on with an explainable size suggestion. The Studio accepts a shopper photo; the store widget can use a synthetic demo image. Four garments and their size charts are illustrative demo data.
+Fitwise pairs a Clothsy AI virtual try-on with an explainable size suggestion. The Studio accepts a shopper photo; the store widget can use a synthetic demo image. Forty garments (20 women’s and 20 men’s) and their size charts are illustrative demo data.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ npm run dev
 
 Open `http://localhost:3000` for the Studio or `http://localhost:3000/widget` for the store widget. The app's photo handling notice is at `http://localhost:3000/privacy`. Keep `.env.local` private. The API key is used only in server routes.
 
-The saved example at `http://localhost:3000/demo` shows a successful synthetic-model try-on without calling the API. Its sample chest, waist and usual size are adjustable; the saved image stays fixed. When no `CLOTHSY_API_KEY` is configured, the home and widget pages explain the preview mode instead of offering a broken live request. On this Mac, if Node reports `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, run the local server with `env -u NODE_TLS_REJECT_UNAUTHORIZED NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem npm run dev` so TLS remains verified.
+The saved examples are selectable by garment (e.g. `/demo?garment=knit-dress`). The default example at `http://localhost:3000/demo` shows a successful synthetic-model try-on without calling the API. Its sample chest, waist and usual size are adjustable; the saved image stays fixed. When no `CLOTHSY_API_KEY` is configured, the home and widget pages explain the preview mode instead of offering a broken live request. On this Mac, if Node reports `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, run the local server with `env -u NODE_TLS_REJECT_UNAUTHORIZED NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem npm run dev` so TLS remains verified.
 
 ```sh
 npm run lint
@@ -27,7 +27,7 @@ npm run build
 
 The browser requires consent before upload, re-encodes JPEG or PNG photos to a JPEG no larger than 1600 px (removing camera metadata), and sends at most 4 MB to `/images`. The upload route also requires consent. The server starts a try-on with an idempotency key and polls `/tryons/{id}`. The widget first calls `/tryons/sync` and polls if it returns `pending`. A success costs one Clothsy credit according to the API documentation.
 
-The bundled demo now uses `public/demo/model-v2.png`. It produced a successful try-on with the linen shirt on 12 December 2026 in 21.5 seconds; the result is saved as `public/demo/tryon-v2-linen.jpg`. The earlier model image returned `IMAGE_REJECTED` with two garments and remains in the repo for comparison.
+The women’s collection uses `public/demo/model-v2.png`. The men’s collection uses `public/demo/model-male.jpg`. The women’s model produced a successful try-on with the linen shirt on 12 December 2026 in 21.5 seconds; the result is saved as `public/demo/tryon-v2-linen.jpg`. The earlier model image returned `IMAGE_REJECTED` with two garments and remains in the repo for comparison.
 
 `CLOTHSY_API_BASE` and `CLOTHSY_TRYON_BASE` both default to `https://api.clothsyai.fabricvton.com/api/v1`, matching the current quickstart and endpoint documentation. The separate variables allow an endpoint override if Clothsy changes hosts.
 
@@ -35,7 +35,7 @@ In-memory caches deduplicate requests within one server instance and keep the sa
 
 ## Size suggestion limits
 
-The recommendation chooses the first size that meets the minimum room for every checked measurement. The forms offer chest and waist for all four pieces, shoulder width for jackets and overshirts, and hips for the dress. Extra measurements are optional and are only checked when entered. A measured chest value is preferable. If it is omitted, the app uses an unvalidated height-and-weight heuristic. The fit mismatch score is a heuristic on a 0–100 scale, **not** a measured probability of return. The size charts and prices are illustrative, and the preview is AI generated.
+The recommendation chooses the first size that meets the minimum room for every checked measurement. The forms offer chest and waist for all pieces, shoulder width for jackets and overshirts, and hips for dresses. Extra measurements are optional and are only checked when entered. A measured chest value is preferable. If it is omitted, the app uses an unvalidated height-and-weight heuristic. The fit mismatch score is a heuristic on a 0–100 scale, **not** a measured probability of return. The size charts and prices are illustrative, and the preview is AI generated.
 
 ## Deployment
 

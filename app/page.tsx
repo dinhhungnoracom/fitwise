@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { Studio } from "./components/Studio";
 import { TryOnComparison } from "./components/TryOnComparison";
-import { GARMENTS } from "@/lib/catalog";
 
 export default function Home() {
   const liveEnabled = Boolean(process.env.CLOTHSY_API_KEY);
@@ -26,7 +25,7 @@ export default function Home() {
           </p>
           <div className="hero-actions">
             <a className="hero-action" href={liveEnabled ? "#fitting-room" : "/demo"}>{liveEnabled ? "Start a try-on" : "Explore the demo"}</a>
-            <Link className="hero-secondary" href="/demo">View saved result</Link>
+            <Link className="hero-secondary" href="/widget">Browse 40 pieces</Link>
           </div>
         </div>
         <figure className="hero-proof">
@@ -40,15 +39,15 @@ export default function Home() {
       </section>
 
       {liveEnabled ? (
-        <Studio garments={GARMENTS} />
+        <Studio />
       ) : (
         <section className="board preview-notice" id="fitting-room">
           <div>
             <p className="verdict-kicker">Judge preview</p>
-            <h2>Explore a real Clothsy AI result</h2>
-            <p>The saved try-on and adjustable size suggestion are available without a key or a photo. Live generation is available when this app is configured with a server-side Clothsy API key.</p>
+            <h2>Explore 40 saved try-ons</h2>
+            <p>Choose from 20 women’s and 20 men’s pieces. Compare each look and check the size with your measurements. No upload or credit needed.</p>
           </div>
-          <Link className="hero-action" href="/demo">Open the example</Link>
+          <Link className="hero-action" href="/widget">Browse the collection</Link>
         </section>
       )}
 
@@ -58,7 +57,7 @@ export default function Home() {
           <ul>
             <li>Each demo piece carries an illustrative size chart, in centimetres.</li>
             <li>Fitwise picks the smallest size with enough room at each checked measurement.</li>
-            <li>Measure chest and waist for any piece, shoulder width for outerwear, and hips for the dress.</li>
+            <li>Measure chest and waist for any piece, shoulder width for outerwear, and hips for dresses.</li>
             <li>Every reason line shows the numbers behind the pick, including when the piece simply runs small.</li>
           </ul>
         </div>

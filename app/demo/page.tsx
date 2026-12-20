@@ -1,22 +1,20 @@
 import Link from "next/link";
 
+import { GarmentPicker } from "@/app/components/GarmentPicker";
 import { TryOnComparison } from "@/app/components/TryOnComparison";
 import { DemoVerdict } from "@/app/demo/DemoVerdict";
-import { GARMENTS } from "@/lib/catalog";
+import { modelPhoto, savedTryOn, selectedGarment } from "@/lib/catalog";
 
-const garment = (() => {
-  const item = GARMENTS.find((candidate) => candidate.id === "linen-shirt");
-  if (!item) throw new Error("The example garment is missing from the catalog.");
-  return item;
-})();
-
-export default function DemoPage() {
+export default async function DemoPage({ searchParams }: {
+  searchParams: Promise<{ garment?: string | string[] }>;
+}) {
+  const garment = selectedGarment((await searchParams).garment);
   return (
     <main className="wrap">
       <header className="top">
         <div className="wordmark">Fitwise <span>Example result</span></div>
         <div className="top-right">
-          <Link className="chip" href="/widget">Store widget</Link>
+          <Link className="chip" href={`/widget?garment=${garment.id}`}>Store widget</Link>
           <Link className="chip" href="/">Studio</Link>
         </div>
       </header>
@@ -24,7 +22,7 @@ export default function DemoPage() {
       <section className="hero hero-compact">
         <div>
           <h1>See the result. Explore the size decision.</h1>
-          <p>Clothsy AI generated this preview on 12 December 2026 from a synthetic adult model and the linen camp shirt. Change the sample measurements to see how the size guidance responds. Viewing this page uses no credit.</p>
+          <p>See how the {garment.title.toLowerCase()} looks on a synthetic adult model. Change the sample measurements to see how the size guidance responds. Viewing this page uses no credit.</p>
         </div>
         <aside>
           <strong>About the size verdict</strong>
@@ -32,13 +30,15 @@ export default function DemoPage() {
         </aside>
       </section>
 
+      <div className="demo-pieces"><GarmentPicker garment={garment} /></div>
+
       <section className="board result" aria-label="Example try-on result">
         <div className="shots">
           <div className="shots-head"><h2>{garment.title}</h2><span className="pill">{garment.brand}</span></div>
-          <TryOnComparison before="/demo/model-v2.png" after="/demo/tryon-v2-linen.jpg" garment={garment.title} demo />
+          <TryOnComparison before={modelPhoto(garment)} key={garment.id} after={savedTryOn(garment)} garment={garment.title} demo />
           <p className="note comparison-note">Drag to compare the original with the saved AI-generated try-on.</p>
         </div>
-        <DemoVerdict garment={garment} />
+        <DemoVerdict key={garment.id} garment={garment} />
       </section>
     </main>
   );

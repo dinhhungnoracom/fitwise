@@ -1,9 +1,12 @@
 import Link from "next/link";
 
-import { GARMENTS } from "@/lib/catalog";
+import { selectedGarment } from "@/lib/catalog";
 import { WidgetDemo } from "./WidgetDemo";
 
-export default function WidgetPage() {
+export default async function WidgetPage({ searchParams }: {
+  searchParams: Promise<{ garment?: string | string[] }>;
+}) {
+  const garment = selectedGarment((await searchParams).garment);
   const liveEnabled = Boolean(process.env.CLOTHSY_API_KEY);
   return (
     <main className="wrap">
@@ -12,7 +15,7 @@ export default function WidgetPage() {
           Fitwise <span>Store widget</span>
         </div>
         <div className="top-right">
-          <Link className="chip" href="/demo">
+          <Link className="chip" href={`/demo?garment=${garment.id}`}>
             Saved example
           </Link>
           <Link className="chip" href="/">
@@ -36,7 +39,7 @@ export default function WidgetPage() {
         </aside>
       </section>
 
-      <WidgetDemo garments={GARMENTS} liveEnabled={liveEnabled} />
+      <WidgetDemo selected={garment} liveEnabled={liveEnabled} />
 
       <footer>
         <span>Fitwise store widget · Try-on by Clothsy AI</span>

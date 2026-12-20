@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { bundledImageId } from "@/lib/bundled-image";
 import { attemptKey, cacheKey, clearFailedResult, getResult, setResult } from "@/lib/cache";
-import { garmentById } from "@/lib/catalog";
+import { garmentById, modelPhoto } from "@/lib/catalog";
 import { syncTryOn } from "@/lib/clothsy";
 import { demoPersonImageId } from "@/lib/demo";
 import { badRequest, errorResponse } from "@/lib/http";
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     if (supplied && (!supplied.startsWith("img_") || supplied.length > 256)) {
       return badRequest("Upload the photo first: personImageId must be an img_… id.", "INVALID_IMAGE_ID");
     }
-    const personImageId = supplied ?? (await demoPersonImageId());
+    const personImageId = supplied ?? (await demoPersonImageId(modelPhoto(garment)));
     const key = cacheKey([personImageId, garment.id, "widget"]);
 
     const hit = getResult(key);

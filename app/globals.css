@@ -303,7 +303,8 @@ a.chip:hover {
 
 .preview-widget-note p {
   color: var(--ink-70);
-  margin: 0 0 16px;
+  font-size: 14px;
+  margin: 10px 0 20px;
 }
 
 .steps {
@@ -487,7 +488,7 @@ a.chip:hover {
 .garment img {
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
+  object-fit: contain;
   background: #efe9dd;
   display: block;
 }
@@ -980,7 +981,7 @@ footer {
 .product-shot img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .pdp h2 {
@@ -1223,3 +1224,48 @@ footer {
 .measurement-preview .reasons {
   margin-top: 8px;
 }
+
+.picker { min-width: 0; container-type: inline-size; }
+.picker-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.picker-controls button {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 9px;
+  cursor: pointer;
+}
+.picker-controls [aria-pressed="true"] { background: var(--ink); color: white; }
+.picker-controls button:nth-of-type(3) { margin-left: auto; }
+.picker-controls button[aria-label] { font-size: 22px; }
+.picker-controls span { min-width: 36px; text-align: center; }
+.picker .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.picker .garment img { height: auto; aspect-ratio: 1; }
+.demo-pieces { margin-bottom: 20px; }
+@container (min-width: 510px) {
+  .picker .rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (min-width: 760px) {
+  .demo-pieces .garment { flex-direction: row; align-items: center; }
+  .demo-pieces .garment img { width: 76px; }
+}
+@container (max-width: 509px) {
+  .picker .rail { gap: 6px; }
+  .picker .garment-meta { padding: 7px; }
+  .demo-pieces .garment { flex-direction: row; align-items: center; }
+  .demo-pieces .garment img { width: 48px; }
+  .demo-pieces .garment-meta span { display: none; }
+  .demo-pieces .garment-meta strong { font-size: 12px; }
+}
+
+.shots-head .pill { white-space: nowrap; }
+.shop > * { min-width: 0; }

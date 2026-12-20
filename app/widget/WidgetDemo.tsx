@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
+import { GarmentPicker } from "@/app/components/GarmentPicker";
 import { TryOnComparison } from "@/app/components/TryOnComparison";
 import { MeasurementFields, readMeasurements, SizePreview, type MeasurementValues } from "@/app/components/MeasurementFields";
 import { verdictFor, type Garment } from "@/lib/sizing";
 import { preparePhoto } from "@/lib/photo-client";
 
-const SIZES = ["XS", "S", "M", "L", "XL"];
+import { modelPhoto } from "@/lib/catalog";
 
 type State =
   | { kind: "idle" }
@@ -16,8 +18,8 @@ type State =
   | { kind: "done"; url: string; cached: boolean; demoPhoto: boolean }
   | { kind: "error"; message: string; code?: string };
 
-export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liveEnabled: boolean }) {
-  const [garmentId, setGarmentId] = useState(garments[1]?.id ?? garments[0].id);
+export function WidgetDemo({ selected: garment, liveEnabled }: { selected: Garment; liveEnabled: boolean }) {
+  const router = useRouter();
   const [size, setSize] = useState("M");
   const [measurements, setMeasurements] = useState<MeasurementValues>({});
   const [photoId, setPhotoId] = useState<string | null>(null);
@@ -27,7 +29,6 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
   const [state, setState] = useState<State>({ kind: "idle" });
   const running = useRef(false);
 
-  const garment = useMemo(() => garments.find((g) => g.id === garmentId) ?? garments[0], [garmentId, garments]);
   const measured = readMeasurements(garment, measurements);
   const shopper = { heightCm: 170, weightKg: 65, usualSize: size, ...measured };
   const verdict = measured ? verdictFor(garment, shopper) : null;
@@ -132,31 +133,11 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={garment.image} alt={garment.title} />
         </div>
-        <div className="rail" style={{ marginTop: 14 }}>
-          {garments.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="garment"
-              aria-pressed={item.id === garmentId}
-              disabled={state.kind === "working"}
-              onClick={() => {
-                if (item.id === garmentId) return;
-                setGarmentId(item.id);
-                setState({ kind: "idle" });
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.image} alt={item.title} />
-              <span className="garment-meta">
-                <strong>{item.title}</strong>
-                <span>
-                  {item.brand} · ${item.price}
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
+        <GarmentPicker garment={garment} disabled={state.kind === "working"} onSelect={(item) => {
+          router.replace(`/widget?garment=${item.id}`, { scroll: false });
+          if (!item.sizeChart.some((row) => row.size === size)) setSize("M");
+          setState({ kind: "idle" });
+        }} />
       </div>
 
       <div className="pdp">
@@ -164,13 +145,17 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
         <h2>{garment.title}</h2>
         <p className="note">{garment.colour} · {garment.fit} cut</p>
         <p className="price">${garment.price}</p>
+        <div className="preview-widget-note">
+          <Link className="hero-action" href={`/demo?garment=${garment.id}`}>View the example</Link>
+          <p>Compare the {garment.title.toLowerCase()} on a synthetic model. No credit needed.</p>
+        </div>
 
         <div>
           <p className="note" style={{ margin: 0 }}>
             Your usual size
           </p>
           <div className="sizes">
-            {SIZES.map((option) => (
+            {garment.sizeChart.map(({ size: option }) => (
               <button
                 key={option}
                 type="button"
@@ -187,7 +172,7 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
         <p className="note">Without a chest measurement, this widget uses a sample estimate from 170 cm and 65 kg.</p>
         <SizePreview verdict={verdict} />
 
-        {liveEnabled ? (
+        {liveEnabled && (
           <>
             <label className="consent" style={{ marginTop: 18, marginBottom: 10 }}>
               <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
@@ -219,11 +204,6 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
               </button>
             </form>
           </>
-        ) : (
-          <div className="preview-widget-note">
-            <p>This preview has no live API key. Explore the saved Clothsy AI result and change the sample size measurements without using a credit.</p>
-            <Link className="hero-action" href="/demo">View the example</Link>
-          </div>
         )}
 
         {state.kind === "error" ? (
@@ -233,11 +213,11 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
           </p>
         ) : null}
 
-        <div className="widget-out">
+        {liveEnabled && <div className="widget-out">
           {state.kind === "done" ? (
             <div style={{ display: "grid", gap: 12 }}>
               <TryOnComparison
-                before={photoUrl ?? "/demo/model-v2.png"}
+                before={photoUrl ?? modelPhoto(garment)}
                 after={state.url}
                 garment={garment.title}
                 demo={state.demoPhoto}
@@ -256,14 +236,14 @@ export function WidgetDemo({ garments, liveEnabled }: { garments: Garment[]; liv
             </div>
           ) : (
             <div>
-              {liveEnabled ? <p className="note">
+              <p className="note">
                 Click Try it on to generate a preview and size verdict. If rendering continues after the first response,
                 this page checks until the result is ready.
-              </p> : <p className="note">The live widget is shown on an instance configured with a server-side Clothsy API key.</p>}
+              </p>
               {photoUrl ? <p className="note">Using your photo.</p> : null}
             </div>
           )}
-        </div>
+        </div>}
       </div>
     </section>
   );
