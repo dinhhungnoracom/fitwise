@@ -12,6 +12,9 @@
   border-radius: 8px;
   background: #e9e5df;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+  cursor: ew-resize;
 }
 
 .original {
@@ -85,7 +88,8 @@
 
 .handle::after { transform: rotate(-45deg); }
 
-/* A native range makes the entire photo a touch, mouse and keyboard target. */
+/* The stage handles dragging. Keep the native range for keyboard and screen readers. */
+.stage > * { pointer-events: none; }
 .slider {
   appearance: none;
   position: absolute;
@@ -95,20 +99,6 @@
   margin: 0;
   padding: 0;
   opacity: 0;
-  cursor: ew-resize;
-  touch-action: pan-y;
-}
-
-.slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 1px;
-  height: 100%;
-}
-
-.slider::-moz-range-thumb {
-  width: 1px;
-  height: 100%;
-  border: 0;
 }
 
 .stage:has(.slider:focus-visible) .handle {

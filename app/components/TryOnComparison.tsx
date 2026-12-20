@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import styles from "./TryOnComparison.module.css";
 
 type Props = {
@@ -18,6 +18,25 @@ export function TryOnComparison({ before, after, garment, demo = false }: Props)
   const subject = demo ? "Synthetic adult model" : "Your photo";
   const valueText = `${split}% original, ${100 - split}% AI try-on`;
 
+  const drag = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null);
+
+  function move(event: PointerEvent<HTMLDivElement>) {
+    const active = drag.current;
+    if (!active || active.id !== event.pointerId) return;
+    const dx = Math.abs(event.clientX - active.x);
+    const dy = Math.abs(event.clientY - active.y);
+    if (!active.horizontal) {
+      if (dy > dx && dy > 5) {
+        drag.current = null;
+        return;
+      }
+      if (event.type !== "pointerup" && dx < 4) return;
+      active.horizontal = true;
+    }
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    setSplit(Math.max(0, Math.min(100, Math.round((event.clientX - left) * 100 / width))));
+  }
+
   function retryImages() {
     setBeforeFailed(false);
     setAfterFailed(false);
@@ -25,7 +44,20 @@ export function TryOnComparison({ before, after, garment, demo = false }: Props)
 
   return (
     <div className={styles.comparison} style={{ "--split": `${split}%` } as CSSProperties}>
-      <div className={styles.stage}>
+      <div
+        className={styles.stage}
+        onPointerDown={(event) => {
+          if (failed || !event.isPrimary || event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal: false };
+          event.currentTarget.querySelector("input")?.focus({ preventScroll: true });
+        }}
+        onPointerMove={move}
+        onPointerUp={move}
+        onLostPointerCapture={(event) => {
+          if (drag.current?.id === event.pointerId) drag.current = null;
+        }}
+      >
         {!beforeFailed && (
           <img
             className={styles.original}
@@ -49,7 +81,7 @@ export function TryOnComparison({ before, after, garment, demo = false }: Props)
         {!failed && (
           <>
             {split >= 30 && <span className={styles.before} aria-hidden="true">Before</span>}
-            {split <= 65 && <span className={styles.after} aria-hidden="true">After · AI</span>}
+            {split <= 65 && <span className={styles.after} aria-hidden="true">After</span>}
             <span className={styles.divider} aria-hidden="true" />
             <span className={styles.handle} aria-hidden="true" />
             <input
