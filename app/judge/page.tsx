@@ -62,7 +62,7 @@ export default function JudgePage() {
           <p>Pick a garment, then generate a new Clothsy AI image with a synthetic adult model. No personal photo is needed.</p>
         </div>
         <aside><strong>HackTheFashion Global ’26</strong>
-          Judges share 12 attempts through January 8, 2027 (UTC). Each submission reserves one attempt, even if rendering fails. Explore saved examples without using an attempt.
+          Judges share 12 attempts until January 29, 2027 at 23:45 UTC. Each submission reserves one attempt, even if rendering fails. Explore saved examples without using an attempt.
         </aside>
       </section>
       <div className="demo-pieces">

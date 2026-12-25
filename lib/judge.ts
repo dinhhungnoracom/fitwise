@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 // One production smoke test plus twelve shared judging attempts.
 export const LIMIT = 13;
-export const CLOSING = Date.parse("2027-01-09T00:00:00Z");
+export const CLOSING = Date.parse("2027-01-29T23:45:00Z");
 export const PREFIX = "fitwise/hackthefashion-26/attempt-";
 
 export function matches(value: unknown, expected: string) {

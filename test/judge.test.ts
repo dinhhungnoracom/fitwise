@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CLOSING, LIMIT, matches, pollTicket, PREFIX, reserve } from "../lib/judge.ts";
 
-test("judging ends after January 8 UTC and a ticket is scoped to one job", () => {
-  assert.equal(new Date(CLOSING).toISOString(), "2027-01-09T00:00:00.000Z");
+test("judging ends at the revised January 29 23:45 UTC deadline and a ticket is scoped to one job", () => {
+  assert.equal(new Date(CLOSING).toISOString(), "2027-01-29T23:45:00.000Z");
   const code = "0123456789abcdefghij";
   assert.ok(matches(code, code));
   for (const bad of ["", null, {}, "x".repeat(20)]) assert.ok(!matches(bad, code));
